@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Java / Maven
+target/
+*.class
+
+# Local databases and runtime uploads
+*.db
+*.mv.db
+*.trace.db
+backend/python/uploads/
+backend/java/uploads/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
