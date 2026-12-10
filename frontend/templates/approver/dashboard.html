@@ -1,0 +1,381 @@
+{% extends 'base.html' %}
+
+{% block title %}Approver Dashboard{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0 py-1">
+    <li class="breadcrumb-item"><a href="{{ url_for('approver.dashboard') }}" class="text-decoration-none">Approvals</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h1 class="page-title mb-1">
+        <i class="bi bi-shield-check text-primary me-2"></i>Approver Command Center
+      </h1>
+      <p class="page-subtitle mb-0">Evaluate requisitions, review departmental purchase limits, and authorize procurement orders.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('approver.inbox') }}" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm">
+        <i class="bi bi-inbox fs-6"></i>
+        <span>Approval Inbox</span>
+        {% if pending_approvals|length > 0 %}
+        <span class="badge bg-white text-primary rounded-pill px-2 py-1 ms-1">{{ pending_approvals|length }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('approver.history') }}" class="btn btn-navy d-inline-flex align-items-center gap-2 shadow-sm">
+        <i class="bi bi-clock-history fs-6"></i>
+        <span>Review History</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 4 Stat Cards Row -->
+  <div class="row g-3 mb-4">
+    <!-- Stat 1: Pending Approvals -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <a href="{{ url_for('approver.inbox') }}" class="stat-card border-0 text-decoration-none">
+        <div class="stat-icon orange">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-warning">{{ pending_approvals|length }}</div>
+          <div class="stat-label fw-semibold">Pending My Review</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-warning small fw-medium">
+            {% if pending_approvals|length > 0 %}
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>Action required</span>
+            {% else %}
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <span class="text-success">Inbox clear</span>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Stat 2: Approved This Month -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card border-0">
+        <div class="stat-icon green">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-success">{{ approved_this_month }}</div>
+          <div class="stat-label fw-semibold">Approved This Month</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-calendar-check text-success"></i>
+            <span>Current calendar month</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat 3: Rejected This Month -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card border-0">
+        <div class="stat-icon red">
+          <i class="bi bi-x-circle"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-danger">{{ rejected_this_month }}</div>
+          <div class="stat-label fw-semibold">Rejected / Returned</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-arrow-return-left text-danger"></i>
+            <span>Disapproved or sent back</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat 4: Average Turnaround Hours -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card border-0">
+        <div class="stat-icon teal">
+          <i class="bi bi-stopwatch"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-primary">{{ avg_turnaround }} <small class="fs-6 text-muted">hrs</small></div>
+          <div class="stat-label fw-semibold">Average Turnaround</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-speedometer2 text-primary"></i>
+            <span>Submission to review decision</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance Analytics & SLA Banner -->
+  <div class="row g-4 mb-4">
+    <!-- Decision Ratio Chart -->
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-primary-subtle text-primary">
+              <i class="bi bi-bar-chart-line"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Decision Volume Breakdown</h6>
+              <small class="text-muted">Review throughput and outcome ratios this month</small>
+            </div>
+          </div>
+          <span class="badge bg-light text-dark border">
+            Total Acted: {{ approved_this_month + rejected_this_month }}
+          </span>
+        </div>
+        <div class="card-body p-4">
+          <div class="row align-items-center">
+            <div class="col-12 col-md-5 mb-3 mb-md-0 d-flex flex-column align-items-center">
+              <div style="position: relative; height: 160px; width: 100%;">
+                <canvas id="approverRatioChart"></canvas>
+              </div>
+            </div>
+            <div class="col-12 col-md-7 ps-md-4 border-start-md">
+              <h6 class="fw-bold text-dark mb-3">Workflow Efficiency Insights</h6>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span>Approval Approval Rate</span>
+                  {% set total_acted = approved_this_month + rejected_this_month %}
+                  <span class="fw-semibold text-dark">
+                    {% if total_acted > 0 %}{{ '{:.1f}'.format((approved_this_month / total_acted) * 100) }}%{% else %}100%{% endif %}
+                  </span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-success"
+                       style="width: {% if total_acted > 0 %}{{ (approved_this_month / total_acted) * 100 }}{% else %}0{% endif %}%;">
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded bg-light border small text-muted">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <i class="bi bi-lightning-charge text-warning"></i>
+                  <strong class="text-dark">SLA Target: Under 24 Hours</strong>
+                </div>
+                <span>Your average turnaround of <strong>{{ avg_turnaround }} hours</strong> helps maintain smooth enterprise procurement cycles.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Approver Quick Action Box -->
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm h-100 bg-navy text-white" style="background: linear-gradient(135deg, #0F2A4A 0%, #153e6b 100%);">
+        <div class="card-body p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="p-2 rounded bg-white text-navy" style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                <i class="bi bi-bell fs-5"></i>
+              </span>
+              <h6 class="mb-0 fw-bold text-white">Pending Queue</h6>
+            </div>
+            <p class="text-white-50 small mb-3">
+              You currently have <strong>{{ pending_approvals|length }}</strong> purchase requisition{{ 's' if pending_approvals|length != 1 else '' }} awaiting your validation and authorization.
+            </p>
+            {% if pending_approvals|length > 0 %}
+            <div class="p-3 rounded bg-white bg-opacity-10 border border-white border-opacity-25 mb-3">
+              <div class="small text-white-50">Next in Queue:</div>
+              <div class="fw-bold text-white fs-6">{{ pending_approvals[0].requisition.pr_number }}</div>
+              <div class="small text-teal-light">
+                ₹{{ '{:,.2f}'.format(pending_approvals[0].requisition.total_amount) }} &bull; {{ pending_approvals[0].requisition.department.name if pending_approvals[0].requisition.department else 'Dept' }}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <div>
+            <a href="{{ url_for('approver.inbox') }}" class="btn btn-primary w-100 py-2 d-inline-flex justify-content-center align-items-center gap-2 shadow-sm">
+              <i class="bi bi-inbox-fill"></i>
+              <span>Open Approval Inbox</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Approvals Priority Table -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <span class="p-2 rounded bg-warning-subtle text-warning-emphasis">
+          <i class="bi bi-exclamation-circle"></i>
+        </span>
+        <div>
+          <h6 class="mb-0 fw-bold text-dark">Requisitions Awaiting Your Decision</h6>
+          <small class="text-muted">Items currently routed to your approval queue</small>
+        </div>
+      </div>
+      <a href="{{ url_for('approver.inbox') }}" class="btn btn-sm btn-light border text-primary">
+        Full Inbox ({{ pending_approvals|length }}) <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="card-body p-0">
+      {% if pending_approvals %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col" class="ps-4">PR Number</th>
+              <th scope="col">Department</th>
+              <th scope="col">Requester</th>
+              <th scope="col" class="text-center">Urgency</th>
+              <th scope="col" class="text-center">Approval Level</th>
+              <th scope="col">Submitted Date</th>
+              <th scope="col" class="text-end">Amount (₹)</th>
+              <th scope="col" class="text-center pe-4">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in pending_approvals %}
+            <tr>
+              <td class="ps-4">
+                <a href="{{ url_for('approver.review_approval', approval_id=a.id) }}" class="fw-bold text-decoration-none text-primary fs-6">
+                  {{ a.requisition.pr_number }}
+                </a>
+                <div class="small text-muted">{{ a.requisition.items|length }} line item{{ 's' if a.requisition.items|length != 1 else '' }}</div>
+              </td>
+              <td>
+                <span class="fw-medium text-dark">{{ a.requisition.department.name if a.requisition.department else 'N/A' }}</span>
+              </td>
+              <td>
+                <span class="small text-dark">{{ a.requisition.requester.full_name }}</span>
+              </td>
+              <td class="text-center">
+                {% if a.requisition.urgency == 'Critical' %}
+                <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 fw-semibold">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i>Critical
+                </span>
+                {% elif a.requisition.urgency == 'High' %}
+                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-1 fw-semibold">
+                  <i class="bi bi-arrow-up-circle-fill me-1"></i>High
+                </span>
+                {% elif a.requisition.urgency == 'Low' %}
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1">
+                  Low
+                </span>
+                {% else %}
+                <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-1">
+                  Normal
+                </span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                <span class="badge bg-navy text-white px-2 py-1" style="background-color: #0F2A4A;">
+                  Level {{ a.level }}
+                </span>
+              </td>
+              <td>
+                <span class="small text-dark">{{ a.created_at.strftime('%d %b %Y') if a.created_at else 'Recent' }}</span>
+                <div class="small text-muted">{{ a.created_at.strftime('%H:%M') if a.created_at else '' }}</div>
+              </td>
+              <td class="text-end">
+                <span class="fw-bold text-navy">₹{{ '{:,.2f}'.format(a.requisition.total_amount) }}</span>
+              </td>
+              <td class="text-center pe-4">
+                <a href="{{ url_for('approver.review_approval', approval_id=a.id) }}" class="btn btn-sm btn-primary px-3 shadow-sm d-inline-flex align-items-center gap-1">
+                  <i class="bi bi-clipboard-check"></i>
+                  <span>Review</span>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state p-5">
+        <i class="bi bi-check2-all display-4 text-success opacity-75"></i>
+        <h5 class="mt-3">All Caught Up!</h5>
+        <p class="text-muted">You have no pending purchase requisitions awaiting approval.</p>
+        <a href="{{ url_for('approver.history') }}" class="btn btn-outline-secondary mt-2">
+          <i class="bi bi-clock-history me-1"></i> View Past Decisions
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const approved = {{ approved_this_month }};
+    const rejected = {{ rejected_this_month }};
+    const pending = {{ pending_approvals|length }};
+    const total = approved + rejected + pending;
+
+    const canvas = document.getElementById('approverRatioChart');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (total === 0) {
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['No Activity'],
+            datasets: [{
+              data: [1],
+              backgroundColor: ['#E2E8F0'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { enabled: false }
+            },
+            cutout: '72%'
+          }
+        });
+      } else {
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Approved', 'Pending', 'Rejected'],
+            datasets: [{
+              data: [approved, pending, rejected],
+              backgroundColor: [
+                '#2E7D32', // Approved (green)
+                '#F57C00', // Pending (orange)
+                '#C62828'  // Rejected (red)
+              ],
+              borderWidth: 2,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return ` ${context.label}: ${context.raw} PRs`;
+                  }
+                }
+              }
+            },
+            cutout: '72%'
+          }
+        });
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+
+{% block title %}Review {{ approval.requisition.pr_number }}{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0 py-1">
+    <li class="breadcrumb-item"><a href="{{ url_for('approver.dashboard') }}" class="text-decoration-none">Approvals</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('approver.inbox') }}" class="text-decoration-none">Inbox</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Review {{ approval.requisition.pr_number }}</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+{% set pr = approval.requisition %}
+<div class="container-fluid px-0">
+  <!-- Top Navigation & Action Banner -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h1 class="page-title mb-0">
+          <i class="bi bi-clipboard-check text-primary me-2"></i>Review Requisition {{ pr.pr_number }}
+        </h1>
+        <span class="badge bg-navy text-white px-2 py-1" style="background-color: #0F2A4A;">
+          Level {{ approval.level }} Review
+        </span>
+      </div>
+      <p class="page-subtitle mb-0">Evaluate requisition items, justification, and authorize procurement execution.</p>
+    </div>
+    <div>
+      <a href="{{ url_for('approver.inbox') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back to Inbox</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: PR Information & Items Table (8 cols) -->
+    <div class="col-12 col-xl-8">
+      <!-- PR Overview Card -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-primary-subtle text-primary">
+              <i class="bi bi-info-circle"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Requisition Specification</h6>
+              <small class="text-muted">Submitted by {{ pr.requester.full_name }}</small>
+            </div>
+          </div>
+          <div>
+            {% if pr.urgency == 'Critical' %}
+            <span class="badge bg-danger text-white rounded-pill px-3 py-1 fw-semibold">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i>Critical Priority
+            </span>
+            {% elif pr.urgency == 'High' %}
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-semibold">
+              <i class="bi bi-arrow-up-circle-fill me-1"></i>High Priority
+            </span>
+            {% elif pr.urgency == 'Low' %}
+            <span class="badge bg-secondary text-white rounded-pill px-3 py-1">
+              Low Priority
+            </span>
+            {% else %}
+            <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-1">
+              Normal Priority
+            </span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="row g-3">
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="p-3 rounded bg-light border">
+                <span class="text-muted small d-block mb-1">Department</span>
+                <span class="fw-bold text-dark">{{ pr.department.name if pr.department else 'N/A' }}</span>
+                {% if pr.department and pr.department.code %}
+                <span class="badge bg-white text-muted border ms-1">{{ pr.department.code }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="p-3 rounded bg-light border">
+                <span class="text-muted small d-block mb-1">Requester</span>
+                <span class="fw-bold text-dark">{{ pr.requester.full_name }}</span>
+                <div class="small text-muted">{{ pr.requester.email }}</div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="p-3 rounded bg-light border">
+                <span class="text-muted small d-block mb-1">Required Delivery</span>
+                {% if pr.required_by %}
+                <span class="fw-bold text-dark">{{ pr.required_by.strftime('%d %b %Y') }}</span>
+                {% else %}
+                <span class="text-muted fst-italic">Immediate / None</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="p-3 rounded bg-light border">
+                <span class="text-muted small d-block mb-1">Total Requested Amount</span>
+                <span class="fs-5 fw-bold text-primary">₹{{ '{:,.2f}'.format(pr.total_amount) }}</span>
+              </div>
+            </div>
+
+            <!-- Notes & Justification -->
+            <div class="col-12">
+              <div class="p-3 rounded bg-light border">
+                <span class="text-muted small d-block mb-2 fw-semibold">
+                  <i class="bi bi-file-earmark-text me-1 text-primary"></i>Business Justification & Notes:
+                </span>
+                {% if pr.notes %}
+                <p class="mb-0 text-dark" style="white-space: pre-line;">{{ pr.notes }}</p>
+                {% else %}
+                <p class="mb-0 text-muted fst-italic">No additional business notes provided by requester.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line Items Card -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-navy text-white" style="background-color: #0F2A4A;">
+              <i class="bi bi-card-checklist"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Requested Line Items ({{ pr.items|length }})</h6>
+              <small class="text-muted">Item details, required quantities, and estimated price quotes</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col" class="ps-4" style="width: 4%;">#</th>
+                  <th scope="col" style="width: 28%;">Item Name & Description</th>
+                  <th scope="col" style="width: 14%;">Category</th>
+                  <th scope="col" style="width: 16%;">Preferred Supplier</th>
+                  <th scope="col" class="text-center" style="width: 10%;">Qty</th>
+                  <th scope="col" class="text-center" style="width: 8%;">Unit</th>
+                  <th scope="col" class="text-end" style="width: 10%;">Unit Price (₹)</th>
+                  <th scope="col" class="text-end pe-4" style="width: 10%;">Total (₹)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in pr.items %}
+                <tr>
+                  <td class="ps-4 text-muted fw-semibold">{{ loop.index }}</td>
+                  <td>
+                    <div class="fw-bold text-dark">{{ item.item_name }}</div>
+                    {% if item.justification %}
+                    <div class="small text-muted"><i class="bi bi-info-circle me-1"></i>{{ item.justification }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if item.category %}
+                    <span class="badge bg-light text-dark border">{{ item.category.name }}</span>
+                    {% else %}
+                    <span class="text-muted small">—</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if item.preferred_supplier %}
+                    <span class="small fw-medium text-dark">{{ item.preferred_supplier.company_name }}</span>
+                    {% else %}
+                    <span class="text-muted small">Open</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-center fw-semibold">{{ item.quantity }}</td>
+                  <td class="text-center text-muted small">{{ item.unit }}</td>
+                  <td class="text-end">₹{{ '{:,.2f}'.format(item.unit_price) }}</td>
+                  <td class="text-end pe-4 fw-bold text-navy">₹{{ '{:,.2f}'.format(item.total_price) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="8" class="text-center text-muted p-4">No line items recorded for this requisition.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot class="table-light border-top-2">
+                <tr>
+                  <td colspan="6" class="text-end fw-bold py-3 text-dark">
+                    Requisition Grand Total:
+                  </td>
+                  <td colspan="2" class="text-end py-3 pe-4">
+                    <span class="fs-5 fw-bold text-primary">₹{{ '{:,.2f}'.format(pr.total_amount) }}</span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Department Budget Context (If available) -->
+      {% if pr.department %}
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-success-subtle text-success">
+              <i class="bi bi-wallet2"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Department Budget Health</h6>
+              <small class="text-muted">{{ pr.department.name }} budget allocation</small>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-3 text-center mb-3">
+            <div class="col-4">
+              <div class="p-2 rounded bg-light border">
+                <span class="small text-muted d-block">Allocated Budget</span>
+                <span class="fw-bold text-dark">₹{{ '{:,.2f}'.format(pr.department.budget) }}</span>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-light border">
+                <span class="small text-muted d-block">Committed / Used</span>
+                <span class="fw-bold text-danger">₹{{ '{:,.2f}'.format(pr.department.used_budget) }}</span>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-light border">
+                <span class="small text-muted d-block">Remaining Balance</span>
+                <span class="fw-bold text-success">₹{{ '{:,.2f}'.format(pr.department.remaining_budget) }}</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Budget Utilization</span>
+              <span class="fw-semibold">{{ pr.department.budget_utilization_pct }}%</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar {% if pr.department.budget_utilization_pct > 90 %}bg-danger{% elif pr.department.budget_utilization_pct > 75 %}bg-warning{% else %}bg-success{% endif %}"
+                   style="width: {{ pr.department.budget_utilization_pct if pr.department.budget_utilization_pct <= 100 else 100 }}%;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Column: Decision Action Form & Approval Chain (4 cols) -->
+    <div class="col-12 col-xl-4">
+      <!-- Approver Decision Card -->
+      <div class="card border-0 shadow-sm mb-4 sticky-top" style="top: 80px; z-index: 10;">
+        <div class="card-header bg-white py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-primary-subtle text-primary">
+              <i class="bi bi-pen"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Take Approver Action</h6>
+              <small class="text-muted">Level {{ approval.level }} &bull; {{ approval.approver_role }}</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+          <form action="{{ url_for('approver.review_approval', approval_id=approval.id) }}" method="POST" id="approvalActionForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Comments Textarea -->
+            <div class="mb-4">
+              <label for="comments" class="form-label fw-bold text-dark">
+                Review Comments & Notes
+              </label>
+              <textarea name="comments" id="comments" class="form-control" rows="4"
+                        placeholder="State reasons for approval, rejection, or instructions for required revisions..."></textarea>
+              <div class="form-text small">
+                Mandatory when rejecting or returning for revision.
+              </div>
+            </div>
+
+            <!-- Action Buttons Grid -->
+            <div class="d-grid gap-2">
+              <!-- Approve Button -->
+              <button type="submit" name="action" value="approve" class="btn btn-success py-2 d-inline-flex justify-content-center align-items-center gap-2 shadow-sm" id="btnApprove">
+                <i class="bi bi-check-circle-fill fs-6"></i>
+                <span class="fw-semibold">Approve Requisition</span>
+              </button>
+
+              <!-- Send Back for Revision Button -->
+              <button type="submit" name="action" value="send_back" class="btn btn-warning text-dark py-2 d-inline-flex justify-content-center align-items-center gap-2" id="btnSendBack">
+                <i class="bi bi-arrow-return-left fs-6"></i>
+                <span class="fw-semibold">Send Back for Revision</span>
+              </button>
+
+              <!-- Reject Button -->
+              <button type="submit" name="action" value="reject" class="btn btn-outline-danger py-2 d-inline-flex justify-content-center align-items-center gap-2" id="btnReject">
+                <i class="bi bi-x-circle-fill fs-6"></i>
+                <span class="fw-semibold">Reject Requisition</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Approval Chain Status Card -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-info-subtle text-info">
+              <i class="bi bi-diagram-2"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Full Approval Chain</h6>
+              <small class="text-muted">Workflow hierarchy for this requisition</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+          {% if pr.approvals %}
+          <div class="timeline">
+            {% for a in pr.approvals %}
+            <div class="timeline-item">
+              <div class="timeline-dot {% if a.status == 'Approved' %}approved{% elif a.status == 'Rejected' %}rejected{% elif a.status == 'Pending' %}pending{% else %}bg-secondary{% endif %}"></div>
+              
+              <div class="card border shadow-none bg-light p-3 ms-2 mb-3 {% if a.id == approval.id %}border-primary border-2 bg-white{% endif %}">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-navy text-white" style="background-color: #0F2A4A;">
+                      L{{ a.level }}
+                    </span>
+                    <strong class="text-dark small">{{ a.approver_role }}</strong>
+                  </div>
+                  {% if a.status == 'Approved' %}
+                  <span class="badge bg-success-subtle text-success">Approved</span>
+                  {% elif a.status == 'Pending' %}
+                  <span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>
+                  {% elif a.status == 'Rejected' %}
+                  <span class="badge bg-danger-subtle text-danger">Rejected</span>
+                  {% elif a.status == 'Sent Back' %}
+                  <span class="badge bg-secondary-subtle text-secondary">Returned</span>
+                  {% else %}
+                  <span class="badge bg-light text-muted">{{ a.status }}</span>
+                  {% endif %}
+                </div>
+
+                {% if a.approver %}
+                <div class="small text-muted mb-1">
+                  <i class="bi bi-person me-1"></i>{{ a.approver.full_name }}
+                </div>
+                {% endif %}
+
+                {% if a.comments %}
+                <div class="p-2 bg-white rounded border small mt-1 text-dark fst-italic">
+                  "{{ a.comments }}"
+                </div>
+                {% endif %}
+
+                {% if a.acted_at %}
+                <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+                  <i class="bi bi-check2 text-success me-1"></i>{{ a.acted_at.strftime('%d %b %Y, %H:%M') }}
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted small mb-0">No approval records established.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('approvalActionForm');
+    const commentsInput = document.getElementById('comments');
+
+    form.addEventListener('submit', function (e) {
+      const submitter = e.submitter;
+      const action = submitter ? submitter.value : '';
+      const comments = commentsInput.value.trim();
+
+      if (action === 'reject') {
+        if (!comments) {
+          e.preventDefault();
+          alert('Please provide a reason in the comments field before rejecting this requisition.');
+          commentsInput.focus();
+          return false;
+        }
+        if (!confirm('Are you sure you want to REJECT this requisition? This will notify the requester.')) {
+          e.preventDefault();
+          return false;
+        }
+      } else if (action === 'send_back') {
+        if (!comments) {
+          e.preventDefault();
+          alert('Please provide instructions in the comments field explaining why this requisition is being sent back.');
+          commentsInput.focus();
+          return false;
+        }
+        if (!confirm('Send this requisition back to the requester for revisions?')) {
+          e.preventDefault();
+          return false;
+        }
+      } else if (action === 'approve') {
+        if (!confirm('Authorize and APPROVE this requisition?')) {
+          e.preventDefault();
+          return false;
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

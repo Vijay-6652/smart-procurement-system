@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - ProcureSphere{% endblock %}
+
+{% block body_class %}auth-body{% endblock %}
+
+{% block public_content %}
+<div class="auth-page">
+  <div class="d-flex flex-column align-items-center w-100" style="max-width: 480px;">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="w-100 mb-3">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show shadow-sm" role="alert">
+              <i class="bi bi-{{ 'exclamation-triangle-fill' if category == 'danger' else ('check-circle-fill' if category == 'success' else ('info-circle-fill' if category == 'info' else 'exclamation-circle-fill')) }} me-2"></i>
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Login Card -->
+    <div class="auth-card animate-in w-100">
+      <!-- Brand Logo -->
+      <div class="auth-logo justify-content-center">
+        <div class="auth-logo-icon">
+          <i class="bi bi-boxes"></i>
+        </div>
+        <span class="auth-logo-text">ProcureSphere</span>
+      </div>
+
+      <!-- Card Heading -->
+      <div class="text-center mb-4">
+        <h1 class="auth-title h4 mb-1">Welcome Back</h1>
+        <p class="auth-subtitle mb-0">Sign in to your enterprise procurement account</p>
+      </div>
+
+      <!-- Login Form -->
+      <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Email Field -->
+        <div class="mb-3">
+          <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0 text-muted">
+              <i class="bi bi-envelope"></i>
+            </span>
+            <input 
+              type="email" 
+              class="form-control border-start-0 ps-1" 
+              id="email" 
+              name="email" 
+              placeholder="name@company.com" 
+              required 
+              autocomplete="email" 
+              autofocus
+            />
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="password" class="form-label mb-0">Password <span class="text-danger">*</span></label>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0 text-muted">
+              <i class="bi bi-lock"></i>
+            </span>
+            <input 
+              type="password" 
+              class="form-control border-start-0 border-end-0 ps-1" 
+              id="password" 
+              name="password" 
+              placeholder="Enter your password" 
+              required 
+              autocomplete="current-password"
+            />
+            <button class="btn btn-outline-secondary border-start-0 bg-white text-muted" type="button" id="togglePasswordBtn" title="Toggle password visibility">
+              <i class="bi bi-eye" id="togglePasswordIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="remember" id="remember">
+            <label class="form-check-label text-muted small" for="remember">
+              Remember me
+            </label>
+          </div>
+          <a href="{{ url_for('auth.forgot_password') }}" class="text-decoration-none small text-primary fw-medium">
+            Forgot password?
+          </a>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2">
+          <span>Sign In</span>
+          <i class="bi bi-box-arrow-in-right"></i>
+        </button>
+      </form>
+
+      <!-- Register Link -->
+      <div class="text-center mt-4 pt-3 border-top">
+        <p class="text-muted small mb-0">
+          Don't have an account? 
+          <a href="{{ url_for('auth.register') }}" class="text-primary fw-semibold text-decoration-none">
+            Register here
+          </a>
+        </p>
+      </div>
+
+      <!-- Quick Demo Accounts Helper -->
+      <div class="mt-4 pt-3 border-top">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-muted small fw-medium"><i class="bi bi-lightning-charge text-warning me-1"></i>Quick Demo Fill:</span>
+          <span class="badge bg-light text-secondary border small">Development</span>
+        </div>
+        <div class="d-flex flex-wrap gap-1">
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small demo-btn" data-email="admin@procuresphere.com" data-role="Admin">Admin</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small demo-btn" data-email="dept@procuresphere.com" data-role="Department">Dept User</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small demo-btn" data-email="approver@procuresphere.com" data-role="Approver">Approver</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small demo-btn" data-email="procurement@procuresphere.com" data-role="Procurement">Procurement</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small demo-btn" data-email="supplier@acme.com" data-role="Supplier">Supplier</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Public Home -->
+    <div class="text-center mt-3">
+      <a href="{{ url_for('public.home') }}" class="text-white-50 text-decoration-none small hover-light">
+        <i class="bi bi-arrow-left me-1"></i> Return to Homepage
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Password show/hide toggle
+  const toggleBtn = document.getElementById('togglePasswordBtn');
+  const passwordInput = document.getElementById('password');
+  const toggleIcon = document.getElementById('togglePasswordIcon');
+
+  if (toggleBtn && passwordInput && toggleIcon) {
+    toggleBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+      toggleIcon.classList.toggle('bi-eye', !isPassword);
+      toggleIcon.classList.toggle('bi-eye-slash', isPassword);
+    });
+  }
+
+  // Demo auto-fill helper
+  document.querySelectorAll('.demo-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const email = btn.getAttribute('data-email');
+      const emailField = document.getElementById('email');
+      const passwordField = document.getElementById('password');
+      if (emailField) emailField.value = email;
+      if (passwordField) passwordField.value = 'Password123!';
+      emailField.focus();
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}Frequently Asked Questions{% endblock %}
+{% block meta_desc %}Find answers to common questions about ProcureSphere's procurement workflow, approval hierarchies, supplier onboarding, and enterprise security.{% endblock %}
+
+{% block public_content %}
+<!-- ══════════════════════════════════════════ PUBLIC NAVBAR ══════════════════════ -->
+<nav class="navbar navbar-expand-lg public-nav sticky-top">
+  <div class="container">
+    <a class="public-brand d-flex align-items-center gap-2" href="{{ url_for('public.home') }}">
+      <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+      <span class="public-brand-text">ProcureSphere</span>
+    </a>
+    <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavCollapse" aria-controls="publicNavCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-2"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="publicNavCollapse">
+      <div class="public-nav-links ms-auto me-lg-4">
+        <a href="{{ url_for('public.home') }}" class="{% if request.endpoint == 'public.home' %}active text-white bg-white bg-opacity-10{% endif %}">Home</a>
+        <a href="{{ url_for('public.about') }}" class="{% if request.endpoint == 'public.about' %}active text-white bg-white bg-opacity-10{% endif %}">About</a>
+        <a href="{{ url_for('public.how_it_works') }}" class="{% if request.endpoint == 'public.how_it_works' %}active text-white bg-white bg-opacity-10{% endif %}">How it Works</a>
+        <a href="{{ url_for('public.features') }}" class="{% if request.endpoint == 'public.features' %}active text-white bg-white bg-opacity-10{% endif %}">Features</a>
+        <a href="{{ url_for('public.faq') }}" class="{% if request.endpoint == 'public.faq' %}active text-white bg-white bg-opacity-10{% endif %}">FAQ</a>
+        <a href="{{ url_for('public.contact') }}" class="{% if request.endpoint == 'public.contact' %}active text-white bg-white bg-opacity-10{% endif %}">Contact</a>
+      </div>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3 fw-semibold">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm px-3 fw-semibold">Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════ HERO SECTION ══════════════════════ -->
+<header class="py-5 text-white position-relative" style="background: linear-gradient(135deg, var(--navy) 0%, #1565C0 70%, #0D47A1 100%);">
+  <div class="container py-4 text-center">
+    <span class="hero-badge animate-in mb-3">
+      <i class="bi bi-question-circle me-1"></i> Knowledge Base
+    </span>
+    <h1 class="display-5 fw-bold mb-3 animate-in animate-delay-1">
+      Frequently Asked Questions
+    </h1>
+    <p class="fs-5 text-white-50 max-w-700 mx-auto animate-in animate-delay-2">
+      Everything you need to know about ProcureSphere’s procurement workflow, approval governance, supplier collaboration, and enterprise architecture.
+    </p>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════ FAQ ACCORDION SECTION ══════════════════════ -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="accordion accordion-flush" id="procureFaqAccordion">
+
+          <!-- FAQ Item 1 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading1">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="false" aria-controls="faqCollapse1" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-boxes text-primary me-3 fs-5"></i>
+                What is ProcureSphere and how does it fit into our organization?
+              </button>
+            </h2>
+            <div id="faqCollapse1" class="accordion-collapse collapse" aria-labelledby="faqHeading1" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                ProcureSphere is an end-to-end Enterprise Procurement Management System designed to govern the entire purchasing lifecycle. It connects department employees creating purchase requisitions (PR), managers and finance controllers approving spend, procurement officers issuing purchase orders (PO), and external suppliers fulfilling orders. It can operate as a standalone procurement hub or integrate with existing ERP systems via RESTful APIs.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 2 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading2">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-person-check text-primary me-3 fs-5"></i>
+                Who can submit a Purchase Requisition (PR)?
+              </button>
+            </h2>
+            <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                Any registered employee with the <strong>Department User</strong> role can initiate a Purchase Requisition. Users can itemize line items, select expense categories, designate priority levels, attach vendor quotes, and monitor live approval progress through their dedicated workspace dashboard.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 3 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading3">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-diagram-3 text-primary me-3 fs-5"></i>
+                How does the multi-level approval hierarchy work?
+              </button>
+            </h2>
+            <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                Approvals are governed by configurable tier rules based on monetary thresholds and departmental policies. For example, requisitions under $1,000 might require only a direct supervisor’s sign-off, while requests between $1,000 and $10,000 escalate to the Department Head, and requisitions above $10,000 require the Finance Controller’s authorization. Approvers receive notifications and can approve or reject with comments from their inbox.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 4 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading4">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-x-circle text-primary me-3 fs-5"></i>
+                What happens when an approver rejects a requisition?
+              </button>
+            </h2>
+            <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faqHeading4" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                If an approver rejects a requisition, they are required to supply clear feedback explaining why (e.g., budget exceeded, alternative vendor preferred, incomplete specifications). The status changes to <em>Rejected</em>, the requester receives an immediate notification, and the entire audit trail logs the decision notes for full transparency.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 5 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading5">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse5" aria-expanded="false" aria-controls="faqCollapse5" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-building-check text-primary me-3 fs-5"></i>
+                How are suppliers onboarded and validated?
+              </button>
+            </h2>
+            <div id="faqCollapse5" class="accordion-collapse collapse" aria-labelledby="faqHeading5" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                Vendors self-register through our Supplier Registration portal, providing legal business entity details, GST/Tax identification, primary contacts, and banking details. System administrators validate the vendor's credentials before changing their status from <em>Pending</em> to <em>Active</em>. Only verified suppliers can be awarded purchase orders.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 6 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading6">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse6" aria-expanded="false" aria-controls="faqCollapse6" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-file-earmark-pdf text-primary me-3 fs-5"></i>
+                Can ProcureSphere export purchase orders and spend reports?
+              </button>
+            </h2>
+            <div id="faqCollapse6" class="accordion-collapse collapse" aria-labelledby="faqHeading6" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                Yes. Every Purchase Order can be instantly converted and downloaded as a high-fidelity, branded PDF document containing legal terms, delivery addresses, and line-item totals. Additionally, the Reports module allows administrators and procurement officers to export comprehensive spend analytics directly to Excel (.xlsx) files.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 7 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading7">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse7" aria-expanded="false" aria-controls="faqCollapse7" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-shield-lock text-primary me-3 fs-5"></i>
+                How does ProcureSphere enforce security and audit compliance?
+              </button>
+            </h2>
+            <div id="faqCollapse7" class="accordion-collapse collapse" aria-labelledby="faqHeading7" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                ProcureSphere utilizes strict Role-Based Access Control (RBAC), password hashing with modern salt algorithms, CSRF token validation on all form actions, account lockout mechanisms after repeated failed attempts, and an immutable audit log that records user identities, IP addresses, timestamps, and details for every transaction.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 8 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading8">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse8" aria-expanded="false" aria-controls="faqCollapse8" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-code-slash text-primary me-3 fs-5"></i>
+                Does ProcureSphere provide a REST API for ERP integration?
+              </button>
+            </h2>
+            <div id="faqCollapse8" class="accordion-collapse collapse" aria-labelledby="faqHeading8" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                Yes. ProcureSphere includes a built-in REST API located at <code>/api/v1</code>. Users can generate revocable Bearer tokens from their account profile to securely authenticate API requests, retrieve requisitions, sync purchase order data, and integrate third-party accounting software such as SAP, QuickBooks, or NetSuite.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 9 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading9">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse9" aria-expanded="false" aria-controls="faqCollapse9" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-clock text-primary me-3 fs-5"></i>
+                How long does implementation and user onboarding take?
+              </button>
+            </h2>
+            <div id="faqCollapse9" class="accordion-collapse collapse" aria-labelledby="faqHeading9" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                Because ProcureSphere is a clean, modern web application with sensible defaults, most teams get up and running within hours. Administrators configure departments, categories, and approval threshold rules through the admin console, after which department users and suppliers can register and start transacting immediately.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Item 10 -->
+          <div class="accordion-item border rounded-3 mb-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="faqHeading10">
+              <button class="accordion-button fw-bold text-navy collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse10" aria-expanded="false" aria-controls="faqCollapse10" style="color: #0F2A4A; font-size: 1.05rem;">
+                <i class="bi bi-sliders2 text-primary me-3 fs-5"></i>
+                Can approval rules be customized per department?
+              </button>
+            </h2>
+            <div id="faqCollapse10" class="accordion-collapse collapse" aria-labelledby="faqHeading10" data-bs-parent="#procureFaqAccordion">
+              <div class="accordion-body text-muted leading-relaxed">
+                Yes. Administrators have granular control to define unique approval chains per department or global policies for the entire enterprise. Each rule can target specific minimum and maximum spend amounts, designated approver roles, and custom SLA response expectations.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ SUPPORT CALLOUT ══════════════════════ -->
+<section class="py-5" style="background: #F8FAFC;">
+  <div class="container py-3">
+    <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4 text-center max-w-800 mx-auto" style="background: linear-gradient(135deg, #0F2A4A 0%, #153a63 100%); color: #fff;">
+      <div class="stat-icon teal mx-auto mb-3" style="width: 56px; height: 56px;">
+        <i class="bi bi-headset fs-3"></i>
+      </div>
+      <h3 class="fw-bold mb-2 text-white">Still have questions?</h3>
+      <p class="text-white-50 mb-4 max-w-500 mx-auto">
+        Our dedicated enterprise procurement specialists are available to answer technical questions and walk you through a tailored demo.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{{ url_for('public.contact') }}" class="btn btn-primary px-4 py-2 fw-semibold">
+          <i class="bi bi-envelope me-2"></i> Contact Our Team
+        </a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light px-4 py-2 fw-semibold">
+          <i class="bi bi-person-plus me-2"></i> Register Account
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ FOOTER ══════════════════════ -->
+<footer class="public-footer text-white pt-5 pb-4 border-top border-secondary border-opacity-25" style="background-color: #091d35 !important;">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+          <span class="fs-4 fw-bold text-white">ProcureSphere</span>
+        </div>
+        <p class="text-white-50 small mb-3">
+          Next-generation Enterprise Procurement Management System. Streamlining purchase requisitions, multi-level approvals, vendor collaboration, and purchase order lifecycles with enterprise-grade transparency.
+        </p>
+        <div class="d-flex gap-3">
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="GitHub"><i class="bi bi-github"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Product</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.features') }}" class="text-white-50 text-decoration-none hover-teal">Features</a></li>
+          <li><a href="{{ url_for('public.how_it_works') }}" class="text-white-50 text-decoration-none hover-teal">How It Works</a></li>
+          <li><a href="{{ url_for('public.faq') }}" class="text-white-50 text-decoration-none hover-teal">FAQ</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Supplier Portal</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Company</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">About Us</a></li>
+          <li><a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Contact Us</a></li>
+          <li><a href="{{ url_for('auth.login') }}" class="text-white-50 text-decoration-none hover-teal">Employee Login</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Enterprise Security</h6>
+        <p class="text-white-50 small mb-3">
+          Compliant with modern procurement governance, multi-tier RBAC, 256-bit encryption, and immutable audit logs.
+        </p>
+        <div class="d-flex align-items-center gap-2 p-2 rounded bg-white bg-opacity-10 border border-white border-opacity-10">
+          <i class="bi bi-shield-check text-info fs-4 ms-1"></i>
+          <span class="small text-white-50">Enterprise Ready &bull; 99.9% SLA Uptime</span>
+        </div>
+      </div>
+    </div>
+    <hr class="border-secondary border-opacity-25 my-4"/>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-white-50 gap-2">
+      <div>&copy; ProcureSphere. All rights reserved. Enterprise Procurement Platform.</div>
+      <div class="d-flex gap-3">
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Privacy Policy</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Terms of Service</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Security</a>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

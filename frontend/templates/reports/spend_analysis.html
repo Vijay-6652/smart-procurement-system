@@ -1,0 +1,492 @@
+{% extends 'base.html' %}
+
+{% block title %}Spend Analysis Report | ProcureSphere{% endblock %}
+
+{% block head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('reports.index') }}" class="text-decoration-none">Reports</a></li>
+    <li class="breadcrumb-item active text-muted" aria-current="page">Spend Analysis</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="spend-analysis-page animate-in">
+  <!-- Top Navigation & Actions -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 page-header mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <a href="{{ url_for('reports.index') }}" class="btn btn-sm btn-outline-secondary rounded-circle" title="Back to Reports">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <h1 class="page-title mb-0">Spend Analysis</h1>
+      </div>
+      <p class="page-subtitle">Track procurement expenditure patterns, cost center distributions, and monthly procurement velocity.</p>
+    </div>
+    <!-- Export Actions -->
+    <div class="d-flex align-items-center gap-2">
+      <a href="{{ url_for('reports.spend_analysis_pdf') }}" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1 shadow-sm">
+        <i class="bi bi-file-earmark-pdf"></i>
+        <span>Download PDF</span>
+      </a>
+      <a href="{{ url_for('reports.spend_analysis_excel') }}" class="btn btn-outline-success btn-sm d-flex align-items-center gap-1 shadow-sm">
+        <i class="bi bi-file-earmark-excel"></i>
+        <span>Export Excel</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3 p-md-4">
+      <form method="GET" action="{{ url_for('reports.spend_analysis') }}" class="row g-3 align-items-end">
+        <!-- Department Select -->
+        <div class="col-lg-4 col-md-4 col-sm-12">
+          <label for="dept_id" class="form-label fw-semibold text-navy">
+            <i class="bi bi-diagram-3 me-1 text-primary"></i> Department
+          </label>
+          <select name="dept_id" id="dept_id" class="form-select form-select-sm">
+            <option value="">All Departments</option>
+            {% for d in departments %}
+            <option value="{{ d.id }}" {% if dept_id|string == d.id|string %}selected{% endif %}>
+              {{ d.name }} ({{ d.code }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Date From -->
+        <div class="col-lg-3 col-md-3 col-sm-6">
+          <label for="date_from" class="form-label fw-semibold text-navy">
+            <i class="bi bi-calendar-event me-1 text-primary"></i> Date From
+          </label>
+          <input type="date" name="date_from" id="date_from" class="form-control form-control-sm"
+                 value="{{ date_from.strftime('%Y-%m-%d') if date_from else '' }}"/>
+        </div>
+
+        <!-- Date To -->
+        <div class="col-lg-3 col-md-3 col-sm-6">
+          <label for="date_to" class="form-label fw-semibold text-navy">
+            <i class="bi bi-calendar-check me-1 text-primary"></i> Date To
+          </label>
+          <input type="date" name="date_to" id="date_to" class="form-control form-control-sm"
+                 value="{{ date_to.strftime('%Y-%m-%d') if date_to else '' }}"/>
+        </div>
+
+        <!-- Submit & Reset -->
+        <div class="col-lg-2 col-md-2 col-sm-12 d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-1">
+            <i class="bi bi-funnel"></i> Apply
+          </button>
+          {% if dept_id or date_from or date_to %}
+          <a href="{{ url_for('reports.spend_analysis') }}" class="btn btn-outline-secondary btn-sm" title="Clear Filters">
+            <i class="bi bi-x-lg"></i>
+          </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-3 mb-4">
+    <!-- Total Spend Stat Card -->
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon teal">
+          <i class="bi bi-currency-rupee"></i>
+        </div>
+        <div class="overflow-hidden">
+          <div class="stat-value text-truncate">₹{{ '{:,.2f}'.format(total_spend or 0) }}</div>
+          <div class="stat-label">Total Spend (Filtered)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total POs -->
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon navy">
+          <i class="bi bi-receipt"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ pos|length }}</div>
+          <div class="stat-label">Purchase Orders</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Average PO Value -->
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="bi bi-calculator"></i>
+        </div>
+        <div class="overflow-hidden">
+          <div class="stat-value text-truncate">
+            ₹{{ '{:,.2f}'.format(total_spend / pos|length) if pos|length > 0 else '0.00' }}
+          </div>
+          <div class="stat-label">Average Order Value</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Departments Included -->
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="bi bi-buildings"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ dept_spend|length }}</div>
+          <div class="stat-label">Cost Centers with Spend</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="row g-4 mb-4">
+    <!-- Department Spend Bar Chart -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-teal-subtle text-teal">
+              <i class="bi bi-bar-chart-fill"></i>
+            </span>
+            <h6 class="mb-0 fw-bold text-navy">Spend by Department</h6>
+          </div>
+          <span class="badge bg-light text-muted border">Cumulative PO Net</span>
+        </div>
+        <div class="card-body p-3">
+          {% if dept_spend and dept_spend|length > 0 %}
+          <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="deptChart"></canvas>
+          </div>
+          {% else %}
+          <div class="empty-state py-5">
+            <i class="bi bi-bar-chart text-muted"></i>
+            <h6>No department spend recorded</h6>
+            <p class="small text-muted mb-0">Adjust filter parameters to view historical data.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Trend Line Chart -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-teal-subtle text-teal">
+              <i class="bi bi-graph-up"></i>
+            </span>
+            <h6 class="mb-0 fw-bold text-navy">Monthly Spend Trend</h6>
+          </div>
+          <span class="badge bg-light text-muted border">12-Month Timeline</span>
+        </div>
+        <div class="card-body p-3">
+          {% if monthly_spend and monthly_spend|length > 0 %}
+          <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="trendChart"></canvas>
+          </div>
+          {% else %}
+          <div class="empty-state py-5">
+            <i class="bi bi-graph-down text-muted"></i>
+            <h6>No monthly records found</h6>
+            <p class="small text-muted mb-0">Orders with active statuses will appear here chronologically.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase Orders Breakdown Table -->
+  <div class="card border-0 shadow-sm table-card">
+    <div class="table-card-header d-flex flex-wrap align-items-center justify-content-between gap-2 p-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="p-2 rounded bg-light text-navy">
+          <i class="bi bi-table"></i>
+        </span>
+        <h6 class="mb-0 fw-bold text-navy">Included Purchase Orders ({{ pos|length }})</h6>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small">Excludes Cancelled POs</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col" class="ps-3">PO Number</th>
+            <th scope="col">Supplier</th>
+            <th scope="col">Department</th>
+            <th scope="col">Created Date</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end pe-3">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if pos and pos|length > 0 %}
+            {% for po in pos %}
+            <tr>
+              <td class="ps-3">
+                <span class="fw-semibold text-navy font-monospace">{{ po.po_number }}</span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="vendor-avatar">
+                    {{ po.supplier.company_name[:2].upper() if po.supplier else 'NA' }}
+                  </div>
+                  <div>
+                    <div class="fw-medium text-dark">{{ po.supplier.company_name if po.supplier else 'N/A' }}</div>
+                    <small class="text-muted">{{ po.supplier.category.name if po.supplier and po.supplier.category else 'General' }}</small>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border">
+                  {{ po.requisition.department.name if (po.requisition and po.requisition.department) else 'Direct Procurement' }}
+                </span>
+              </td>
+              <td class="text-muted small">
+                {{ po.created_at.strftime('%d %b %Y') if po.created_at else '-' }}
+              </td>
+              <td>
+                {% if po.status == 'Created' %}
+                  <span class="badge-status badge-draft"><i class="bi bi-file-earmark"></i> Created</span>
+                {% elif po.status == 'Sent to Supplier' %}
+                  <span class="badge-status badge-pending"><i class="bi bi-send"></i> Sent</span>
+                {% elif po.status == 'Acknowledged' %}
+                  <span class="badge-status badge-ordered"><i class="bi bi-check2"></i> Acknowledged</span>
+                {% elif po.status == 'Partially Delivered' %}
+                  <span class="badge-status badge-pending-val"><i class="bi bi-truck"></i> Partial</span>
+                {% elif po.status == 'Delivered' %}
+                  <span class="badge-status badge-approved"><i class="bi bi-check2-all"></i> Delivered</span>
+                {% elif po.status == 'Invoiced' %}
+                  <span class="badge-status badge-ordered"><i class="bi bi-receipt"></i> Invoiced</span>
+                {% elif po.status == 'Closed' %}
+                  <span class="badge-status badge-closed"><i class="bi bi-lock"></i> Closed</span>
+                {% else %}
+                  <span class="badge-status badge-draft">{{ po.status }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end pe-3">
+                <span class="fw-bold text-navy">₹{{ '{:,.2f}'.format(po.total_amount or 0) }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">
+                <div class="empty-state py-3">
+                  <i class="bi bi-search fs-2 opacity-50 mb-2"></i>
+                  <h6>No purchase orders match this filter</h6>
+                  <p class="small text-muted mb-0">Try expanding your date range or selecting "All Departments".</p>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+        {% if pos and pos|length > 0 %}
+        <tfoot>
+          <tr class="table-light fw-bold">
+            <td colspan="5" class="ps-3 text-end text-navy">Total Evaluated Spend:</td>
+            <td class="text-end pe-3 text-primary fs-6">₹{{ '{:,.2f}'.format(total_spend or 0) }}</td>
+          </tr>
+        </tfoot>
+        {% endif %}
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.vendor-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(30, 136, 229, 0.12);
+  color: #1E88E5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.bg-teal-subtle {
+  background-color: rgba(30, 136, 229, 0.12);
+}
+.text-teal {
+  color: #1E88E5;
+}
+.text-navy {
+  color: #0F2A4A;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Common chart tooltips and formatting
+  const currencyFormatter = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0
+  });
+
+  // Department Bar Chart
+  const deptCtx = document.getElementById('deptChart');
+  if (deptCtx) {
+    const deptLabels = [
+      {% for name, amt in dept_spend %}
+        {{ name|tojson }}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+    const deptData = [
+      {% for name, amt in dept_spend %}
+        {{ (amt or 0)|float }}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+
+    new Chart(deptCtx, {
+      type: 'bar',
+      data: {
+        labels: deptLabels,
+        datasets: [{
+          label: 'Spend (₹)',
+          data: deptData,
+          backgroundColor: 'rgba(30, 136, 229, 0.85)',
+          hoverBackgroundColor: 'rgba(15, 42, 74, 0.95)',
+          borderRadius: 6,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return ' ' + currencyFormatter.format(context.raw);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: '#6b7a8d',
+              font: { family: 'Inter', size: 11 },
+              maxRotation: 45,
+              minRotation: 0
+            }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#eef2f6' },
+            ticks: {
+              color: '#6b7a8d',
+              font: { family: 'Inter', size: 11 },
+              callback: function(val) {
+                if (val >= 10000000) return '₹' + (val / 10000000).toFixed(1) + ' Cr';
+                if (val >= 100000) return '₹' + (val / 100000).toFixed(1) + ' L';
+                if (val >= 1000) return '₹' + (val / 1000).toFixed(0) + ' k';
+                return '₹' + val;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Monthly Trend Line Chart
+  const trendCtx = document.getElementById('trendChart');
+  if (trendCtx) {
+    const monthLabels = [
+      {% for m, total in monthly_spend %}
+        {{ m|tojson }}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+    const monthData = [
+      {% for m, total in monthly_spend %}
+        {{ (total or 0)|float }}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+
+    new Chart(trendCtx, {
+      type: 'line',
+      data: {
+        labels: monthLabels,
+        datasets: [{
+          label: 'Monthly Spend',
+          data: monthData,
+          borderColor: '#1E88E5',
+          backgroundColor: 'rgba(30, 136, 229, 0.12)',
+          fill: true,
+          tension: 0.35,
+          pointBackgroundColor: '#0F2A4A',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return ' ' + currencyFormatter.format(context.raw);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: '#6b7a8d',
+              font: { family: 'Inter', size: 11 }
+            }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#eef2f6' },
+            ticks: {
+              color: '#6b7a8d',
+              font: { family: 'Inter', size: 11 },
+              callback: function(val) {
+                if (val >= 10000000) return '₹' + (val / 10000000).toFixed(1) + ' Cr';
+                if (val >= 100000) return '₹' + (val / 100000).toFixed(1) + ' L';
+                if (val >= 1000) return '₹' + (val / 1000).toFixed(0) + ' k';
+                return '₹' + val;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

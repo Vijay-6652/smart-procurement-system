@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ pr.pr_number }} Details{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0 py-1">
+    <li class="breadcrumb-item"><a href="{{ url_for('department.dashboard') }}" class="text-decoration-none">Department</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('department.my_requisitions') }}" class="text-decoration-none">Requisitions</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ pr.pr_number }}</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- PR Header Card -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <!-- Title & Badges -->
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h1 class="page-title mb-0 fs-3">{{ pr.pr_number }}</h1>
+            
+            <!-- Status Badge -->
+            {% if pr.status == 'Draft' %}
+            <span class="badge-status badge-draft"><i class="bi bi-pencil"></i> Draft</span>
+            {% elif pr.status == 'Pending' %}
+            <span class="badge-status badge-pending"><i class="bi bi-hourglass-split"></i> Pending Approval (L{{ pr.current_approval_level }})</span>
+            {% elif pr.status == 'Approved' %}
+            <span class="badge-status badge-approved"><i class="bi bi-check2-circle"></i> Approved</span>
+            {% elif pr.status == 'Rejected' %}
+            <span class="badge-status badge-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
+            {% elif pr.status == 'Ordered' %}
+            <span class="badge-status badge-ordered"><i class="bi bi-bag-check"></i> Ordered</span>
+            {% elif pr.status == 'Cancelled' %}
+            <span class="badge-status badge-cancelled"><i class="bi bi-slash-circle"></i> Cancelled</span>
+            {% else %}
+            <span class="badge bg-light text-dark">{{ pr.status }}</span>
+            {% endif %}
+
+            <!-- Urgency Badge -->
+            {% if pr.urgency == 'Critical' %}
+            <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 fw-semibold">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i>Critical Priority
+            </span>
+            {% elif pr.urgency == 'High' %}
+            <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-1 fw-semibold">
+              <i class="bi bi-arrow-up-circle-fill me-1"></i>High Priority
+            </span>
+            {% elif pr.urgency == 'Low' %}
+            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1">
+              Low Priority
+            </span>
+            {% else %}
+            <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-1">
+              Normal Priority
+            </span>
+            {% endif %}
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-3 text-muted small">
+            <span><i class="bi bi-person me-1"></i><strong>Requester:</strong> {{ pr.requester.full_name }}</span>
+            <span>&bull;</span>
+            <span><i class="bi bi-diagram-3 me-1"></i><strong>Department:</strong> {{ pr.department.name if pr.department else 'N/A' }}</span>
+            <span>&bull;</span>
+            <span><i class="bi bi-calendar-event me-1"></i><strong>Created:</strong> {{ pr.created_at.strftime('%d %b %Y, %H:%M') if pr.created_at else '—' }}</span>
+            {% if pr.submitted_at %}
+            <span>&bull;</span>
+            <span><i class="bi bi-send me-1"></i><strong>Submitted:</strong> {{ pr.submitted_at.strftime('%d %b %Y, %H:%M') }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <a href="{{ url_for('department.my_requisitions') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i>
+            <span>Back</span>
+          </a>
+
+          {% if pr.status == 'Draft' %}
+          <a href="{{ url_for('department.edit_pr', pr_id=pr.id) }}" class="btn btn-primary d-inline-flex align-items-center gap-1 shadow-sm">
+            <i class="bi bi-pencil-square"></i>
+            <span>Edit Request</span>
+          </a>
+          <form action="{{ url_for('department.cancel_pr', pr_id=pr.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this draft requisition?');" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-danger d-inline-flex align-items-center gap-1">
+              <i class="bi bi-x-circle"></i>
+              <span>Cancel Request</span>
+            </button>
+          </form>
+          {% elif pr.status == 'Pending' %}
+          <form action="{{ url_for('department.cancel_pr', pr_id=pr.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to recall and cancel this pending requisition?');" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-danger d-inline-flex align-items-center gap-1">
+              <i class="bi bi-x-circle"></i>
+              <span>Cancel Request</span>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rejection Banner (If Rejected) -->
+  {% if pr.status == 'Rejected' and pr.rejection_reason %}
+  <div class="alert alert-danger d-flex align-items-start gap-3 shadow-sm mb-4" role="alert">
+    <i class="bi bi-exclamation-octagon-fill fs-4 flex-shrink-0 mt-1"></i>
+    <div class="flex-grow-1">
+      <h6 class="alert-heading fw-bold mb-1">Requisition Rejected</h6>
+      <p class="mb-0"><strong>Reviewer Feedback / Reason:</strong> {{ pr.rejection_reason }}</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Details Summary Grid -->
+  <div class="row g-4 mb-4">
+    <!-- PR Specification Summary -->
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-primary-subtle text-primary">
+              <i class="bi bi-file-text"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Requisition Summary</h6>
+              <small class="text-muted">Target delivery and business justification</small>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-3">
+            <div class="col-12 col-sm-6">
+              <div class="p-3 rounded bg-light border">
+                <span class="text-muted small d-block mb-1">Required Delivery Date</span>
+                {% if pr.required_by %}
+                <span class="fw-semibold text-dark"><i class="bi bi-calendar3 me-1 text-primary"></i>{{ pr.required_by.strftime('%d %B %Y') }}</span>
+                {% else %}
+                <span class="text-muted fst-italic">No fixed date specified</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="p-3 rounded bg-light border">
+                <span class="text-muted small d-block mb-1">Total Estimated Amount</span>
+                <span class="fs-5 fw-bold text-navy">₹{{ '{:,.2f}'.format(pr.total_amount) }}</span>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="p-3 rounded bg-light border">
+                <span class="text-muted small d-block mb-2">Business Justification & Notes</span>
+                {% if pr.notes %}
+                <p class="mb-0 text-dark" style="white-space: pre-line;">{{ pr.notes }}</p>
+                {% else %}
+                <p class="mb-0 text-muted fst-italic">No additional notes or justification provided.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Meta & Associated POs -->
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-info-subtle text-info">
+              <i class="bi bi-receipt-cutoff"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Procurement Status</h6>
+              <small class="text-muted">Lifecycle tracking</small>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Total Line Items</span>
+              <span class="fw-semibold text-dark">{{ pr.items|length }}</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Department Code</span>
+              <span class="badge bg-light text-dark border">{{ pr.department.code if pr.department else '—' }}</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Current Approval Level</span>
+              <span class="fw-bold text-primary">Level {{ pr.current_approval_level }}</span>
+            </li>
+          </ul>
+
+          <!-- Associated POs if converted -->
+          {% set pos = pr.purchase_orders.all() if pr.purchase_orders else [] %}
+          {% if pos %}
+          <div class="border-top pt-3">
+            <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-cart-check text-success me-1"></i>Linked Purchase Orders</h6>
+            {% for po in pos %}
+            <div class="p-2 rounded bg-light border mb-2 d-flex justify-content-between align-items-center">
+              <div>
+                <span class="fw-bold text-primary small d-block">{{ po.po_number }}</span>
+                <span class="small text-muted">{{ po.supplier.company_name if po.supplier else 'Supplier' }}</span>
+              </div>
+              <span class="badge bg-success-subtle text-success">{{ po.status }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Line Items Table Card -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="p-2 rounded bg-navy text-white" style="background-color: #0F2A4A;">
+          <i class="bi bi-table"></i>
+        </span>
+        <div>
+          <h6 class="mb-0 fw-bold text-dark">Itemized Line Items</h6>
+          <small class="text-muted">Bill of materials and estimated unit costs</small>
+        </div>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col" class="ps-4" style="width: 4%;">#</th>
+              <th scope="col" style="width: 26%;">Item Name & Description</th>
+              <th scope="col" style="width: 15%;">Category</th>
+              <th scope="col" style="width: 15%;">Preferred Supplier</th>
+              <th scope="col" class="text-center" style="width: 10%;">Qty</th>
+              <th scope="col" class="text-center" style="width: 8%;">Unit</th>
+              <th scope="col" class="text-end" style="width: 11%;">Unit Price (₹)</th>
+              <th scope="col" class="text-end pe-4" style="width: 11%;">Total Price (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in pr.items %}
+            <tr>
+              <td class="ps-4 text-muted fw-semibold">{{ loop.index }}</td>
+              <td>
+                <div class="fw-bold text-dark">{{ item.item_name }}</div>
+                {% if item.justification %}
+                <div class="small text-muted"><i class="bi bi-info-circle me-1"></i>{{ item.justification }}</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.category %}
+                <span class="badge bg-light text-dark border">{{ item.category.name }}</span>
+                {% else %}
+                <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.preferred_supplier %}
+                <span class="small text-dark fw-medium">{{ item.preferred_supplier.company_name }}</span>
+                {% else %}
+                <span class="text-muted small">None specified</span>
+                {% endif %}
+              </td>
+              <td class="text-center fw-semibold">{{ item.quantity }}</td>
+              <td class="text-center text-muted small">{{ item.unit }}</td>
+              <td class="text-end">₹{{ '{:,.2f}'.format(item.unit_price) }}</td>
+              <td class="text-end pe-4 fw-bold text-navy">₹{{ '{:,.2f}'.format(item.total_price) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="8" class="text-center text-muted p-4">No line items in this requisition.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="table-light border-top-2">
+            <tr>
+              <td colspan="6" class="text-end fw-bold py-3 text-dark">
+                Grand Requisition Total:
+              </td>
+              <td colspan="2" class="text-end py-3 pe-4">
+                <span class="fs-5 fw-bold text-primary">₹{{ '{:,.2f}'.format(pr.total_amount) }}</span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approval Timeline & Chain Status Card -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="p-2 rounded bg-primary-subtle text-primary">
+          <i class="bi bi-diagram-2"></i>
+        </span>
+        <div>
+          <h6 class="mb-0 fw-bold text-dark">Multi-Level Approval Workflow</h6>
+          <small class="text-muted">Review stages, designated approvers, and review status</small>
+        </div>
+      </div>
+    </div>
+    <div class="card-body p-4">
+      {% if pr.approvals %}
+      <div class="timeline">
+        {% for a in pr.approvals %}
+        <div class="timeline-item">
+          <!-- Timeline Dot -->
+          <div class="timeline-dot {% if a.status == 'Approved' %}approved{% elif a.status == 'Rejected' %}rejected{% elif a.status == 'Pending' %}pending{% else %}bg-secondary{% endif %}"></div>
+          
+          <div class="card border shadow-none bg-light p-3 ms-2 mb-3">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-navy text-white px-2 py-1" style="background-color: #0F2A4A;">
+                  Level {{ a.level }}
+                </span>
+                <span class="fw-bold text-dark">{{ a.approver_role }}</span>
+                {% if a.approver %}
+                <span class="text-muted small">({{ a.approver.full_name }})</span>
+                {% endif %}
+              </div>
+              
+              <!-- Status Badge -->
+              <div>
+                {% if a.status == 'Approved' %}
+                <span class="badge-status badge-approved"><i class="bi bi-check2-circle"></i> Approved</span>
+                {% elif a.status == 'Pending' %}
+                <span class="badge-status badge-pending"><i class="bi bi-hourglass-split"></i> Awaiting Review</span>
+                {% elif a.status == 'Rejected' %}
+                <span class="badge-status badge-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
+                {% elif a.status == 'Sent Back' %}
+                <span class="badge-status badge-cancelled"><i class="bi bi-arrow-return-left"></i> Sent Back for Revision</span>
+                {% else %}
+                <span class="badge bg-secondary-subtle text-secondary px-2 py-1"><i class="bi bi-clock"></i> {{ a.status }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Approver Comments -->
+            {% if a.comments %}
+            <div class="mt-2 p-2 rounded bg-white border small">
+              <strong class="text-dark"><i class="bi bi-chat-left-quote me-1"></i>Comments:</strong>
+              <span class="text-muted">{{ a.comments }}</span>
+            </div>
+            {% endif %}
+
+            <!-- Acted or Due Date -->
+            <div class="d-flex flex-wrap gap-3 mt-2 text-muted small">
+              {% if a.acted_at %}
+              <span><i class="bi bi-check2 me-1 text-success"></i>Acted on {{ a.acted_at.strftime('%d %b %Y at %H:%M') }}</span>
+              {% elif a.due_date %}
+              <span><i class="bi bi-calendar-event me-1"></i>Due by {{ a.due_date.strftime('%d %b %Y') }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center p-4 text-muted">
+        <i class="bi bi-clock-history fs-1 opacity-50 mb-2"></i>
+        <p class="mb-0">This requisition is currently in Draft state. The approval chain will be generated upon submission.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ProcureSphere REST API v1 Documentation</title>
+  <meta name="description" content="ProcureSphere REST API reference, authentication guides, endpoints, and code examples."/>
+
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --navy: #0F2A4A;
+      --navy-dark: #091d35;
+      --navy-light: #163e6d;
+      --teal: #1E88E5;
+      --teal-light: #42A5F5;
+      --accent: #00bcd4;
+      --bg-dark: #0d1520;
+      --code-bg: #111b27;
+      --code-border: #1e2c3d;
+      --text-muted-dark: #8b9bb4;
+      --border-color: #e5ebf2;
+      --sidebar-width: 280px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #24292f;
+      background-color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    .api-header {
+      background: var(--navy);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 1040;
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      background: rgba(30, 136, 229, 0.25);
+      color: var(--teal-light);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      border: 1px solid rgba(66, 165, 245, 0.4);
+    }
+
+    /* ── Layout ─────────────────────────────────────────── */
+    .docs-layout {
+      display: flex;
+      min-height: calc(100vh - 65px);
+    }
+
+    .docs-sidebar {
+      width: var(--sidebar-width);
+      background: #ffffff;
+      border-right: 1px solid var(--border-color);
+      position: sticky;
+      top: 65px;
+      height: calc(100vh - 65px);
+      overflow-y: auto;
+      padding: 24px 16px;
+      flex-shrink: 0;
+    }
+
+    .docs-main {
+      flex: 1;
+      padding: 40px 48px;
+      max-width: 1100px;
+    }
+
+    @media (max-width: 992px) {
+      .docs-layout { flex-direction: column; }
+      .docs-sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        top: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .docs-main { padding: 24px 20px; }
+    }
+
+    /* ── Sidebar Nav ────────────────────────────────────── */
+    .nav-category {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6c7d93;
+      margin: 18px 0 8px 12px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      color: #4a5568;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+
+    .sidebar-link:hover, .sidebar-link.active {
+      color: var(--teal);
+      background: rgba(30, 136, 229, 0.08);
+      font-weight: 600;
+    }
+
+    .sidebar-method {
+      font-size: 0.65rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      min-width: 42px;
+      text-align: center;
+    }
+    .method-get { background: #e3f2fd; color: #1565c0; }
+    .method-post { background: #e8f5e9; color: #2e7d32; }
+
+    /* ── Content Sections ───────────────────────────────── */
+    .docs-section {
+      margin-bottom: 56px;
+      scroll-margin-top: 85px;
+    }
+
+    .section-title {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 1.65rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-desc {
+      color: #556274;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* ── Endpoint Card ──────────────────────────────────── */
+    .endpoint-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(15, 42, 74, 0.04);
+      margin-bottom: 28px;
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .endpoint-card:hover {
+      box-shadow: 0 6px 24px rgba(15, 42, 74, 0.08);
+    }
+
+    .endpoint-header {
+      padding: 16px 20px;
+      background: #fbfcfe;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .endpoint-uri {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .endpoint-path {
+      color: var(--navy);
+    }
+
+    .endpoint-body {
+      padding: 24px;
+    }
+
+    /* ── Code Blocks (Dark Theme) ───────────────────────── */
+    .code-container {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 14px;
+      position: relative;
+    }
+
+    .code-header {
+      background: #0b121b;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--code-border);
+      color: var(--text-muted-dark);
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #c0d1e8;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: #ffffff;
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 16px;
+      color: #e6edf3;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    /* Syntax highlight simulated styles */
+    .c-comment { color: #8b949e; }
+    .c-key { color: #79c0ff; }
+    .c-str { color: #a5d6ff; }
+    .c-num { color: #ffab70; }
+    .c-bool { color: #ff7b72; }
+
+    /* ── Tables ─────────────────────────────────────────── */
+    .param-table {
+      width: 100%;
+      margin: 12px 0 20px;
+      font-size: 0.85rem;
+    }
+    .param-table th {
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 600;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .param-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    .param-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: #d63384;
+    }
+    .param-type {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #6b7a8d;
+    }
+
+    .badge-auth {
+      background: rgba(30, 136, 229, 0.12);
+      color: var(--teal);
+      border: 1px solid rgba(30, 136, 229, 0.3);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .badge-public {
+      background: rgba(46, 125, 50, 0.12);
+      color: #2E7D32;
+      border: 1px solid rgba(46, 125, 50, 0.3);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="api-header px-4 py-3">
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none text-white">
+          <div class="p-2 bg-primary rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px;">
+            <i class="bi bi-boxes fs-5"></i>
+          </div>
+          <span class="fs-5 fw-bold tracking-tight">ProcureSphere</span>
+        </a>
+        <span class="brand-badge">REST API v1</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <div class="input-group input-group-sm d-none d-md-flex" style="width: 240px;">
+          <span class="input-group-text bg-dark border-secondary text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" id="endpointSearch" class="form-control bg-dark text-white border-secondary" placeholder="Filter endpoints..."/>
+        </div>
+        <a href="{{ url_for('reports.index') }}" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1">
+          <i class="bi bi-arrow-left"></i>
+          <span>ProcureSphere App</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="docs-sidebar">
+      <div class="mb-3">
+        <small class="text-muted fw-bold text-uppercase d-block mb-1">Base URL</small>
+        <div class="p-2 bg-light rounded border text-muted small font-monospace text-truncate">
+          https://api.procuresphere.corp/api/v1
+        </div>
+      </div>
+
+      <div class="nav-category">Getting Started</div>
+      <a href="#overview" class="sidebar-link"><i class="bi bi-info-circle text-primary"></i> Overview</a>
+      <a href="#authentication" class="sidebar-link"><i class="bi bi-key text-warning"></i> Authentication</a>
+      <a href="#status-codes" class="sidebar-link"><i class="bi bi-shield-check text-success"></i> Status Codes</a>
+
+      <div class="nav-category">Core Endpoints</div>
+      <a href="#ep-ping" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/ping</span>
+      </a>
+
+      <div class="nav-category">Suppliers</div>
+      <a href="#ep-suppliers-list" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/suppliers</span>
+      </a>
+      <a href="#ep-suppliers-get" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/suppliers/:id</span>
+      </a>
+      <a href="#ep-suppliers-post" class="sidebar-link">
+        <span class="sidebar-method method-post">POST</span>
+        <span>/suppliers</span>
+      </a>
+
+      <div class="nav-category">Requisitions</div>
+      <a href="#ep-pr-list" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/requisitions</span>
+      </a>
+      <a href="#ep-pr-get" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/requisitions/:id</span>
+      </a>
+
+      <div class="nav-category">Purchase Orders</div>
+      <a href="#ep-po-list" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/purchase-orders</span>
+      </a>
+      <a href="#ep-po-get" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/purchase-orders/:id</span>
+      </a>
+
+      <div class="nav-category">Master Data &amp; Spend</div>
+      <a href="#ep-categories" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/categories</span>
+      </a>
+      <a href="#ep-departments" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/departments</span>
+      </a>
+      <a href="#ep-spend-summary" class="sidebar-link">
+        <span class="sidebar-method method-get">GET</span>
+        <span>/spend-summary</span>
+      </a>
+    </aside>
+
+    <!-- Main Documentation Content -->
+    <main class="docs-main">
+      <!-- Overview -->
+      <section id="overview" class="docs-section">
+        <h1 class="section-title">
+          <i class="bi bi-cpu text-primary"></i>
+          ProcureSphere REST API v1
+        </h1>
+        <p class="section-desc">
+          Welcome to the official ProcureSphere Enterprise REST API documentation. The API allows enterprise developers, ERP connectors, and business intelligence suites to interact programmatically with vendors, requisition pipelines, purchase orders, budget trackers, and spend intelligence.
+        </p>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="p-3 bg-white rounded-3 border h-100 shadow-sm">
+              <div class="fw-bold text-navy mb-1"><i class="bi bi-hdd-network text-primary me-1"></i> JSON Format</div>
+              <small class="text-muted">All response payloads are formatted in standard UTF-8 JSON with consistent envelopes.</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-white rounded-3 border h-100 shadow-sm">
+              <div class="fw-bold text-navy mb-1"><i class="bi bi-shield-lock text-success me-1"></i> Role Governance</div>
+              <small class="text-muted">Requests respect user RBAC boundaries (Admins, Procurement Officers, Requesters, Suppliers).</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-white rounded-3 border h-100 shadow-sm">
+              <div class="fw-bold text-navy mb-1"><i class="bi bi-arrow-repeat text-info me-1"></i> Pagination</div>
+              <small class="text-muted">List queries support cursor/page pagination with custom <code class="small">per_page</code> limits (max 100).</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Authentication -->
+      <section id="authentication" class="docs-section">
+        <h2 class="section-title">
+          <i class="bi bi-key-fill text-warning"></i>
+          Authentication
+        </h2>
+        <p class="section-desc">
+          The ProcureSphere API authenticates requests using Bearer API Tokens. Every authorized user can generate and revoke their secret API Token from their User Profile (<code class="small">/auth/profile</code>).
+        </p>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-4">
+            <h6 class="fw-bold text-navy mb-2">1. HTTP Header Authorization (Recommended)</h6>
+            <p class="small text-muted mb-3">
+              Pass your token in the standard HTTP <code class="text-primary font-monospace">Authorization</code> header using the <code class="font-monospace">Bearer</code> scheme:
+            </p>
+
+            <div class="code-container">
+              <div class="code-header">
+                <span>cURL Request Header</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>curl -H "Authorization: Bearer YOUR_API_TOKEN_HEX32" \
+     -H "Accept: application/json" \
+     https://api.procuresphere.corp/api/v1/suppliers</code></pre>
+            </div>
+
+            <h6 class="fw-bold text-navy mt-4 mb-2">2. URL Query Parameter (Alternative)</h6>
+            <p class="small text-muted mb-2">
+              For testing or lightweight webhook consumers, the token may optionally be passed as the <code class="font-monospace text-primary">api_token</code> query parameter:
+            </p>
+            <div class="code-container">
+              <div class="code-header">
+                <span>Query Parameter Request</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>https://api.procuresphere.corp/api/v1/suppliers?api_token=YOUR_API_TOKEN_HEX32</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HTTP Status Codes -->
+      <section id="status-codes" class="docs-section">
+        <h2 class="section-title">
+          <i class="bi bi-check2-circle text-success"></i>
+          HTTP Status Codes
+        </h2>
+        <p class="section-desc">Standard RFC HTTP status codes are returned across all endpoints.</p>
+
+        <div class="card border-0 shadow-sm">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 param-table">
+              <thead>
+                <tr>
+                  <th style="width: 100px;">Status</th>
+                  <th style="width: 160px;">Meaning</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge bg-success-subtle text-success font-monospace">200 OK</span></td>
+                  <td class="fw-semibold">Success</td>
+                  <td>The request succeeded. Returns JSON payload.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-success-subtle text-success font-monospace">201 Created</span></td>
+                  <td class="fw-semibold">Created</td>
+                  <td>The resource (e.g. new Supplier) was created successfully.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-warning-subtle text-warning-emphasis font-monospace">400 Bad Request</span></td>
+                  <td class="fw-semibold">Invalid Payload</td>
+                  <td>Missing required parameters or malformed JSON body.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-danger-subtle text-danger font-monospace">401 Unauthorized</span></td>
+                  <td class="fw-semibold">Authentication Error</td>
+                  <td>Missing, invalid, or expired API Token.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-danger-subtle text-danger font-monospace">403 Forbidden</span></td>
+                  <td class="fw-semibold">Access Denied</td>
+                  <td>Authenticated user lacks necessary role permissions.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-secondary-subtle text-secondary font-monospace">404 Not Found</span></td>
+                  <td class="fw-semibold">Not Found</td>
+                  <td>The requested resource ID does not exist in the database.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           ENDPOINTS
+      ══════════════════════════════════════════════════════════════════ -->
+
+      <!-- GET /api/v1/ping -->
+      <section id="ep-ping" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/ping</span>
+            </div>
+            <span class="badge-public"><i class="bi bi-unlock me-1"></i>Public (No Auth)</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">Service health check and API latency monitoring endpoint.</p>
+
+            <h6 class="fw-bold small text-navy text-uppercase tracking-wider">Example Request</h6>
+            <div class="code-container">
+              <div class="code-header">
+                <span>cURL</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>curl https://api.procuresphere.corp/api/v1/ping</code></pre>
+            </div>
+
+            <h6 class="fw-bold small text-navy text-uppercase tracking-wider mt-4">Response (200 OK)</h6>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"code"</span>: <span class="c-num">200</span>,
+  <span class="c-key">"service"</span>: <span class="c-str">"ProcureSphere API v1"</span>,
+  <span class="c-key">"status"</span>: <span class="c-str">"ok"</span>,
+  <span class="c-key">"timestamp"</span>: <span class="c-str">"2026-10-28T12:00:00.000000Z"</span>
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GET /api/v1/suppliers -->
+      <section id="ep-suppliers-list" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/suppliers</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Bearer Token</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">Paginated list of approved and pending suppliers.</p>
+
+            <h6 class="fw-bold small text-navy text-uppercase tracking-wider">Query Parameters</h6>
+            <table class="table param-table">
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="param-name">status</span></td>
+                  <td><span class="param-type">string</span></td>
+                  <td>Filter by: <code class="small">Active</code>, <code class="small">Pending Validation</code>, <code class="small">Blacklisted</code></td>
+                </tr>
+                <tr>
+                  <td><span class="param-name">page</span></td>
+                  <td><span class="param-type">integer</span></td>
+                  <td>Page number (default: 1)</td>
+                </tr>
+                <tr>
+                  <td><span class="param-name">per_page</span></td>
+                  <td><span class="param-type">integer</span></td>
+                  <td>Results per page (default: 20, max: 100)</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h6 class="fw-bold small text-navy text-uppercase tracking-wider">Response (200 OK)</h6>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"data"</span>: [
+    {
+      <span class="c-key">"category"</span>: <span class="c-str">"IT &amp; Electronics"</span>,
+      <span class="c-key">"company_name"</span>: <span class="c-str">"Apex Technologies Pvt Ltd"</span>,
+      <span class="c-key">"created_at"</span>: <span class="c-str">"2026-04-12T08:30:00"</span>,
+      <span class="c-key">"email"</span>: <span class="c-str">"sales@apextech.in"</span>,
+      <span class="c-key">"id"</span>: <span class="c-num">1</span>,
+      <span class="c-key">"overall_score"</span>: <span class="c-num">4.8</span>,
+      <span class="c-key">"phone"</span>: <span class="c-str">"+91 98765 43210"</span>,
+      <span class="c-key">"status"</span>: <span class="c-str">"Active"</span>
+    }
+  ],
+  <span class="c-key">"pagination"</span>: {
+    <span class="c-key">"page"</span>: <span class="c-num">1</span>,
+    <span class="c-key">"pages"</span>: <span class="c-num">4</span>,
+    <span class="c-key">"per_page"</span>: <span class="c-num">20</span>,
+    <span class="c-key">"total"</span>: <span class="c-num">68</span>
+  }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GET /api/v1/suppliers/:id -->
+      <section id="ep-suppliers-get" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/suppliers/:id</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Bearer Token</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">Retrieve complete supplier profile by integer ID.</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"category"</span>: <span class="c-str">"Office Supplies"</span>,
+  <span class="c-key">"company_name"</span>: <span class="c-str">"National Logistics &amp; Goods"</span>,
+  <span class="c-key">"created_at"</span>: <span class="c-str">"2026-01-15T10:15:00"</span>,
+  <span class="c-key">"email"</span>: <span class="c-str">"info@nationallogistics.com"</span>,
+  <span class="c-key">"id"</span>: <span class="c-num">4</span>,
+  <span class="c-key">"overall_score"</span>: <span class="c-num">4.5</span>,
+  <span class="c-key">"phone"</span>: <span class="c-str">"+91 91234 56789"</span>,
+  <span class="c-key">"status"</span>: <span class="c-str">"Active"</span>
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- POST /api/v1/suppliers -->
+      <section id="ep-suppliers-post" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-post fs-6 px-2 py-1">POST</span>
+              <span class="endpoint-path">/api/v1/suppliers</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Admin / Procurement Officer</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">Onboard a new supplier into ProcureSphere.</p>
+
+            <h6 class="fw-bold small text-navy text-uppercase tracking-wider">Request Payload (JSON)</h6>
+            <div class="code-container">
+              <div class="code-header">
+                <span>cURL POST</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>curl -X POST https://api.procuresphere.corp/api/v1/suppliers \
+  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "company_name": "Bharat Industrial Tools Ltd",
+    "email": "contact@bharattools.in",
+    "contact_person": "Rajesh Sharma",
+    "phone": "+91 98111 22334",
+    "address": "Plot 42, Okhla Industrial Area, New Delhi",
+    "gst_id": "07AAAAA0000A1Z5"
+  }'</code></pre>
+            </div>
+
+            <h6 class="fw-bold small text-navy text-uppercase tracking-wider mt-4">Response (201 Created)</h6>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"category"</span>: <span class="c-bool">null</span>,
+  <span class="c-key">"company_name"</span>: <span class="c-str">"Bharat Industrial Tools Ltd"</span>,
+  <span class="c-key">"created_at"</span>: <span class="c-str">"2026-10-28T14:22:10"</span>,
+  <span class="c-key">"email"</span>: <span class="c-str">"contact@bharattools.in"</span>,
+  <span class="c-key">"id"</span>: <span class="c-num">25</span>,
+  <span class="c-key">"overall_score"</span>: <span class="c-num">0.0</span>,
+  <span class="c-key">"phone"</span>: <span class="c-str">"+91 98111 22334"</span>,
+  <span class="c-key">"status"</span>: <span class="c-str">"Active"</span>
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GET /api/v1/requisitions -->
+      <section id="ep-pr-list" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/requisitions</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Bearer Token</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">Retrieve list of purchase requisitions. Department users only receive their own submissions.</p>
+
+            <h6 class="fw-bold small text-navy text-uppercase tracking-wider">Response (200 OK)</h6>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"data"</span>: [
+    {
+      <span class="c-key">"created_at"</span>: <span class="c-str">"2026-10-25T11:20:00"</span>,
+      <span class="c-key">"department"</span>: <span class="c-str">"Engineering &amp; IT"</span>,
+      <span class="c-key">"id"</span>: <span class="c-num">12</span>,
+      <span class="c-key">"items_count"</span>: <span class="c-num">3</span>,
+      <span class="c-key">"pr_number"</span>: <span class="c-str">"PR-2026-0042"</span>,
+      <span class="c-key">"requester"</span>: <span class="c-str">"Amit Verma"</span>,
+      <span class="c-key">"status"</span>: <span class="c-str">"Pending"</span>,
+      <span class="c-key">"total_amount"</span>: <span class="c-num">145000.0</span>,
+      <span class="c-key">"urgency"</span>: <span class="c-str">"High"</span>
+    }
+  ],
+  <span class="c-key">"pagination"</span>: {
+    <span class="c-key">"page"</span>: <span class="c-num">1</span>,
+    <span class="c-key">"pages"</span>: <span class="c-num">2</span>,
+    <span class="c-key">"per_page"</span>: <span class="c-num">20</span>,
+    <span class="c-key">"total"</span>: <span class="c-num">28</span>
+  }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GET /api/v1/requisitions/:id -->
+      <section id="ep-pr-get" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/requisitions/:id</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Bearer Token</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">Retrieve PR details along with line items.</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"department"</span>: <span class="c-str">"Facilities"</span>,
+  <span class="c-key">"id"</span>: <span class="c-num">12</span>,
+  <span class="c-key">"items"</span>: [
+    {
+      <span class="c-key">"item_name"</span>: <span class="c-str">"Ergonomic Mesh Chair"</span>,
+      <span class="c-key">"quantity"</span>: <span class="c-num">10</span>,
+      <span class="c-key">"total"</span>: <span class="c-num">85000.0</span>,
+      <span class="c-key">"unit_price"</span>: <span class="c-num">8500.0</span>
+    }
+  ],
+  <span class="c-key">"pr_number"</span>: <span class="c-str">"PR-2026-0042"</span>,
+  <span class="c-key">"requester"</span>: <span class="c-str">"Amit Verma"</span>,
+  <span class="c-key">"status"</span>: <span class="c-str">"Pending"</span>,
+  <span class="c-key">"total_amount"</span>: <span class="c-num">85000.0</span>,
+  <span class="c-key">"urgency"</span>: <span class="c-str">"Normal"</span>
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GET /api/v1/purchase-orders -->
+      <section id="ep-po-list" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/purchase-orders</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Bearer Token</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">List purchase orders with status filtering. Supplier users only see their own assigned POs.</p>
+
+            <h6 class="fw-bold small text-navy text-uppercase tracking-wider">Response (200 OK)</h6>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"data"</span>: [
+    {
+      <span class="c-key">"created_at"</span>: <span class="c-str">"2026-10-20T14:10:00"</span>,
+      <span class="c-key">"delivery_date"</span>: <span class="c-str">"2026-11-05"</span>,
+      <span class="c-key">"id"</span>: <span class="c-num">7</span>,
+      <span class="c-key">"net_amount"</span>: <span class="c-num">245000.0</span>,
+      <span class="c-key">"po_number"</span>: <span class="c-str">"PO-2026-0007"</span>,
+      <span class="c-key">"status"</span>: <span class="c-str">"Sent to Supplier"</span>,
+      <span class="c-key">"supplier"</span>: <span class="c-str">"Apex Technologies Pvt Ltd"</span>,
+      <span class="c-key">"total_amount"</span>: <span class="c-num">245000.0</span>
+    }
+  ],
+  <span class="c-key">"pagination"</span>: {
+    <span class="c-key">"page"</span>: <span class="c-num">1</span>,
+    <span class="c-key">"pages"</span>: <span class="c-num">3</span>,
+    <span class="c-key">"per_page"</span>: <span class="c-num">20</span>,
+    <span class="c-key">"total"</span>: <span class="c-num">44</span>
+  }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GET /api/v1/purchase-orders/:id -->
+      <section id="ep-po-get" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/purchase-orders/:id</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Bearer Token</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">Retrieve full Purchase Order details including line items and delivered quantities.</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"created_at"</span>: <span class="c-str">"2026-10-20T14:10:00"</span>,
+  <span class="c-key">"delivery_date"</span>: <span class="c-str">"2026-11-05"</span>,
+  <span class="c-key">"id"</span>: <span class="c-num">7</span>,
+  <span class="c-key">"items"</span>: [
+    {
+      <span class="c-key">"delivered"</span>: <span class="c-num">50</span>,
+      <span class="c-key">"item_name"</span>: <span class="c-str">"Cat6 Ethernet Cable (100m spool)"</span>,
+      <span class="c-key">"quantity"</span>: <span class="c-num">50</span>,
+      <span class="c-key">"unit_price"</span>: <span class="c-num">4900.0</span>
+    }
+  ],
+  <span class="c-key">"net_amount"</span>: <span class="c-num">245000.0</span>,
+  <span class="c-key">"po_number"</span>: <span class="c-str">"PO-2026-0007"</span>,
+  <span class="c-key">"status"</span>: <span class="c-str">"Delivered"</span>,
+  <span class="c-key">"supplier"</span>: <span class="c-str">"Apex Technologies Pvt Ltd"</span>,
+  <span class="c-key">"total_amount"</span>: <span class="c-num">245000.0</span>
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GET /api/v1/categories -->
+      <section id="ep-categories" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/categories</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Bearer Token</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">Retrieve active procurement master categories.</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"data"</span>: [
+    {
+      <span class="c-key">"code"</span>: <span class="c-str">"CAT-IT"</span>,
+      <span class="c-key">"description"</span>: <span class="c-str">"Servers, Laptops, Software Licenses"</span>,
+      <span class="c-key">"id"</span>: <span class="c-num">1</span>,
+      <span class="c-key">"is_active"</span>: <span class="c-bool">true</span>,
+      <span class="c-key">"name"</span>: <span class="c-str">"IT &amp; Electronics"</span>
+    },
+    {
+      <span class="c-key">"code"</span>: <span class="c-str">"CAT-OFFICE"</span>,
+      <span class="c-key">"description"</span>: <span class="c-str">"Stationery, Furniture, Pantry Supplies"</span>,
+      <span class="c-key">"id"</span>: <span class="c-num">2</span>,
+      <span class="c-key">"is_active"</span>: <span class="c-bool">true</span>,
+      <span class="c-key">"name"</span>: <span class="c-str">"Office Supplies"</span>
+    }
+  ]
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GET /api/v1/departments -->
+      <section id="ep-departments" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/departments</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Bearer Token</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">List active departments with current budget allocation metrics.</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"data"</span>: [
+    {
+      <span class="c-key">"budget"</span>: <span class="c-num">5000000.0</span>,
+      <span class="c-key">"code"</span>: <span class="c-str">"ENG"</span>,
+      <span class="c-key">"id"</span>: <span class="c-num">1</span>,
+      <span class="c-key">"is_active"</span>: <span class="c-bool">true</span>,
+      <span class="c-key">"name"</span>: <span class="c-str">"Engineering"</span>,
+      <span class="c-key">"remaining_budget"</span>: <span class="c-num">2150000.0</span>,
+      <span class="c-key">"used_budget"</span>: <span class="c-num">2850000.0</span>
+    }
+  ]
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GET /api/v1/spend-summary -->
+      <section id="ep-spend-summary" class="docs-section endpoint-item">
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <div class="endpoint-uri">
+              <span class="sidebar-method method-get fs-6 px-2 py-1">GET</span>
+              <span class="endpoint-path">/api/v1/spend-summary</span>
+            </div>
+            <span class="badge-auth"><i class="bi bi-lock me-1"></i>Bearer Token</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="text-muted small mb-3">Real-time spend aggregation, order counts, and active supplier census.</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span>application/json</span>
+                <button class="copy-btn" onclick="copySnippet(this)"><i class="bi bi-clipboard"></i> Copy</button>
+              </div>
+              <pre class="code-block"><code>{
+  <span class="c-key">"active_suppliers"</span>: <span class="c-num">48</span>,
+  <span class="c-key">"by_department"</span>: [
+    {
+      <span class="c-key">"amount"</span>: <span class="c-num">2850000.0</span>,
+      <span class="c-key">"department"</span>: <span class="c-str">"Engineering"</span>
+    },
+    {
+      <span class="c-key">"amount"</span>: <span class="c-num">1120000.0</span>,
+      <span class="c-key">"department"</span>: <span class="c-str">"Operations"</span>
+    }
+  ],
+  <span class="c-key">"po_count"</span>: <span class="c-num">84</span>,
+  <span class="c-key">"total_spend"</span>: <span class="c-num">3970000.0</span>
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer Note -->
+      <footer class="mt-5 pt-4 border-top text-muted small d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          &copy; ProcureSphere &bull; Enterprise Procurement Management Platform
+        </div>
+        <div>
+          <a href="/reports" class="text-decoration-none text-primary me-3">Reports Dashboard</a>
+          <a href="/auth/profile" class="text-decoration-none text-primary">Manage API Tokens</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Copy Code Snippet Function
+    function copySnippet(button) {
+      const container = button.closest('.code-container');
+      const code = container.querySelector('code').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const original = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-check2 text-success"></i> Copied!';
+        setTimeout(() => {
+          button.innerHTML = original;
+        }, 2000);
+      });
+    }
+
+    // Endpoint Filter Search
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('endpointSearch');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          const val = this.value.toLowerCase().trim();
+          const items = document.querySelectorAll('.endpoint-item');
+          items.forEach(item => {
+            const path = item.querySelector('.endpoint-path');
+            const desc = item.querySelector('.endpoint-body');
+            const text = (path ? path.innerText : '') + ' ' + (desc ? desc.innerText : '');
+            if (text.toLowerCase().includes(val)) {
+              item.style.display = '';
+            } else {
+              item.style.display = 'none';
+            }
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>

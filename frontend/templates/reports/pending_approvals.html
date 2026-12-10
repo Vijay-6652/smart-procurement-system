@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+
+{% block title %}Pending Approvals Report | ProcureSphere{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('reports.index') }}" class="text-decoration-none">Reports</a></li>
+    <li class="breadcrumb-item active text-muted" aria-current="page">Pending Approvals</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="pending-approvals-page animate-in">
+  <!-- Top Navigation & Actions -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 page-header mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <a href="{{ url_for('reports.index') }}" class="btn btn-sm btn-outline-secondary rounded-circle" title="Back to Reports">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <h1 class="page-title mb-0">Pending Approvals Audit</h1>
+      </div>
+      <p class="page-subtitle">Track requisitions awaiting multi-tier authorization, inspect waiting durations, and identify approval bottlenecks.</p>
+    </div>
+    <!-- Export Actions -->
+    <div class="d-flex align-items-center gap-2">
+      <a href="{{ url_for('reports.pending_approvals_pdf') }}" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1 shadow-sm">
+        <i class="bi bi-file-earmark-pdf"></i>
+        <span>Download PDF</span>
+      </a>
+      <a href="{{ url_for('reports.pending_approvals_excel') }}" class="btn btn-outline-success btn-sm d-flex align-items-center gap-1 shadow-sm">
+        <i class="bi bi-file-earmark-excel"></i>
+        <span>Export Excel</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Key Metrics Strip -->
+  <div class="row g-3 mb-4">
+    <!-- Total In Queue -->
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ prs|length }}</div>
+          <div class="stat-label">Pending In Queue</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cumulative Value -->
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon teal">
+          <i class="bi bi-currency-rupee"></i>
+        </div>
+        <div class="overflow-hidden">
+          {% set total_val = prs | sum(attribute='total_amount') %}
+          <div class="stat-value text-truncate">₹{{ '{:,.2f}'.format(total_val or 0) }}</div>
+          <div class="stat-label">Committed Value</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Critical Requests -->
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon red">
+          <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <div>
+          {% set critical_prs = prs | selectattr('urgency', 'equalto', 'Critical') | list %}
+          <div class="stat-value text-danger">{{ critical_prs|length }}</div>
+          <div class="stat-label">Critical Urgency PRs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Escalation Threshold -->
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <div>
+          <div class="stat-value" id="avgDaysStat">-</div>
+          <div class="stat-label">Avg. Queue Days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending PRs Table Card -->
+  <div class="card border-0 shadow-sm table-card">
+    <div class="table-card-header d-flex flex-wrap align-items-center justify-content-between gap-3 p-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="p-2 rounded bg-light text-navy">
+          <i class="bi bi-inbox-fill text-warning"></i>
+        </span>
+        <h6 class="mb-0 fw-bold text-navy">Requisitions Awaiting Authorization ({{ prs|length }})</h6>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-warning-subtle text-warning-emphasis px-2.5 py-1 rounded-pill">
+          <i class="bi bi-stopwatch me-1"></i> SLA Threshold: 3 Days
+        </span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="pendingTable">
+        <thead>
+          <tr>
+            <th scope="col" class="ps-3">PR Number</th>
+            <th scope="col">Department</th>
+            <th scope="col">Requester</th>
+            <th scope="col">Urgency</th>
+            <th scope="col">Level</th>
+            <th scope="col">Submitted Date</th>
+            <th scope="col">Days Waiting</th>
+            <th scope="col" class="text-end pe-3">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if prs and prs|length > 0 %}
+            {% for pr in prs %}
+            <tr>
+              <!-- PR Number -->
+              <td class="ps-3">
+                <span class="fw-semibold text-navy font-monospace">{{ pr.pr_number }}</span>
+              </td>
+
+              <!-- Department -->
+              <td>
+                <span class="badge bg-light text-dark border">
+                  {{ pr.department.name if pr.department else 'N/A' }}
+                </span>
+              </td>
+
+              <!-- Requester -->
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="user-avatar-sm">
+                    {{ pr.requester.full_name[:1].upper() if pr.requester else 'U' }}
+                  </div>
+                  <div>
+                    <div class="fw-medium text-dark">{{ pr.requester.full_name if pr.requester else 'Unknown' }}</div>
+                    <small class="text-muted">{{ pr.requester.email if pr.requester else '' }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Urgency -->
+              <td>
+                {% if pr.urgency == 'Critical' %}
+                  <span class="badge bg-danger text-white rounded-pill px-2.5 py-1">
+                    <i class="bi bi-fire me-1"></i> Critical
+                  </span>
+                {% elif pr.urgency == 'High' %}
+                  <span class="badge bg-warning text-dark rounded-pill px-2.5 py-1">
+                    <i class="bi bi-exclamation-circle me-1"></i> High
+                  </span>
+                {% elif pr.urgency == 'Normal' %}
+                  <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-2.5 py-1">
+                    <i class="bi bi-arrow-right-circle me-1"></i> Normal
+                  </span>
+                {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1">
+                    {{ pr.urgency }}
+                  </span>
+                {% endif %}
+              </td>
+
+              <!-- Approval Level -->
+              <td>
+                <span class="badge bg-navy-subtle text-navy border fw-semibold">
+                  L{{ pr.current_approval_level }}
+                </span>
+              </td>
+
+              <!-- Submitted Date -->
+              <td class="text-muted small">
+                {% if pr.submitted_at %}
+                  <div>{{ pr.submitted_at.strftime('%d %b %Y') }}</div>
+                  <small class="text-muted">{{ pr.submitted_at.strftime('%I:%M %p') }}</small>
+                {% else %}
+                  <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+
+              <!-- Days Waiting (Dynamic JS calculation) -->
+              <td>
+                <span class="waiting-badge" data-date="{{ pr.submitted_at.isoformat() if pr.submitted_at else '' }}">
+                  <i class="bi bi-clock me-1"></i>
+                  <span class="days-text">Calculating...</span>
+                </span>
+              </td>
+
+              <!-- Total Amount -->
+              <td class="text-end pe-3">
+                <span class="fw-bold text-navy">₹{{ '{:,.2f}'.format(pr.total_amount or 0) }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center py-5">
+                <div class="empty-state">
+                  <i class="bi bi-check-circle text-success fs-1 mb-2"></i>
+                  <h6>All Clear! No Pending Approvals</h6>
+                  <p class="small text-muted mb-0">Every requisition has been reviewed and progressed through the approval workflow.</p>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+        {% if prs and prs|length > 0 %}
+        <tfoot>
+          <tr class="table-light fw-bold">
+            <td colspan="7" class="ps-3 text-end text-navy">Total Pending Commitment:</td>
+            <td class="text-end pe-3 text-primary fs-6">₹{{ '{:,.2f}'.format(prs | sum(attribute='total_amount')) }}</td>
+          </tr>
+        </tfoot>
+        {% endif %}
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.user-avatar-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1E88E5, #0F2A4A);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.bg-navy-subtle {
+  background-color: rgba(15, 42, 74, 0.08);
+}
+.text-navy {
+  color: #0F2A4A;
+}
+.waiting-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.waiting-fresh {
+  background: #E8F5E9;
+  color: #2E7D32;
+  border-color: #C8E6C9;
+}
+.waiting-warning {
+  background: #FFF3E0;
+  color: #E65100;
+  border-color: #FFE0B2;
+}
+.waiting-overdue {
+  background: #FFEBEE;
+  color: #C62828;
+  border-color: #FFCDD2;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const waitingElements = document.querySelectorAll('.waiting-badge');
+  const now = new Date();
+  let totalDays = 0;
+  let countWithDates = 0;
+
+  waitingElements.forEach(el => {
+    const dateStr = el.getAttribute('data-date');
+    const textEl = el.querySelector('.days-text');
+    if (!dateStr) {
+      if (textEl) textEl.textContent = 'N/A';
+      el.classList.add('waiting-fresh');
+      return;
+    }
+
+    const submittedDate = new Date(dateStr);
+    const diffTime = Math.max(0, now - submittedDate);
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
+
+    totalDays += diffDays;
+    countWithDates++;
+
+    if (diffDays === 0) {
+      if (textEl) textEl.textContent = diffHours <= 1 ? 'Just now' : diffHours + ' hrs waiting';
+      el.classList.add('waiting-fresh');
+    } else if (diffDays <= 2) {
+      if (textEl) textEl.textContent = diffDays + (diffDays === 1 ? ' day waiting' : ' days waiting');
+      el.classList.add('waiting-fresh');
+    } else if (diffDays <= 5) {
+      if (textEl) textEl.textContent = diffDays + ' days waiting';
+      el.classList.add('waiting-warning');
+    } else {
+      if (textEl) textEl.textContent = diffDays + ' days (Delayed)';
+      el.classList.add('waiting-overdue');
+    }
+  });
+
+  const avgDaysStat = document.getElementById('avgDaysStat');
+  if (avgDaysStat && countWithDates > 0) {
+    avgDaysStat.textContent = (totalDays / countWithDates).toFixed(1) + 'd';
+  } else if (avgDaysStat) {
+    avgDaysStat.textContent = '0d';
+  }
+});
+</script>
+{% endblock %}

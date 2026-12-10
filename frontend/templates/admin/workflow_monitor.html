@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}Workflow & Bottleneck Monitor{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none">Admin</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Workflow Monitor</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="page-title"><i class="bi bi-activity text-primary me-2"></i>Workflow & Bottleneck Monitor</h1>
+      <p class="page-subtitle">Real-time oversight of requisition approval lifecycles, SLA thresholds & escalated delays</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <a href="{{ url_for('admin.approval_rules') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-sliders me-1"></i> Configure Approval Rules
+      </a>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-navy btn-sm">
+        <i class="bi bi-speedometer2 me-1"></i> Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Metric Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ pending_prs|length }}</div>
+          <div class="stat-label">Requisitions in Approval Pipeline</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="stat-card {% if overdue and overdue|length > 0 %}border-danger{% endif %}">
+        <div class="stat-icon {% if overdue and overdue|length > 0 %}red{% else %}green{% endif %}">
+          <i class="bi bi-exclamation-octagon-fill"></i>
+        </div>
+        <div>
+          <div class="stat-value {% if overdue and overdue|length > 0 %}text-danger{% else %}text-success{% endif %}">
+            {{ overdue|length }}
+          </div>
+          <div class="stat-label">SLA Overdue Escalations</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon teal">
+          <i class="bi bi-cash-coin"></i>
+        </div>
+        <div>
+          {% set total_pipeline_amt = pending_prs|sum(attribute='total_amount') %}
+          <div class="stat-value text-navy">₹{{ "{:,.2f}".format(total_pipeline_amt or 0) }}</div>
+          <div class="stat-label">Total Value Under Review</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if overdue and overdue|length > 0 %}
+  <!-- Overdue Approvals Alert Section -->
+  <div class="card border-danger shadow-sm mb-4">
+    <div class="card-header bg-danger text-white py-3 d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span class="fw-bold">CRITICAL: {{ overdue|length }} Overdue Approval Review(s) Detected</span>
+      </div>
+      <span class="badge bg-white text-danger fw-bold">Immediate Follow-Up Required</span>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>PR Number</th>
+              <th>Department</th>
+              <th>Requester</th>
+              <th class="text-end">Amount</th>
+              <th>Stage</th>
+              <th>Assigned Approver</th>
+              <th>SLA Due Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in overdue %}
+            {% set pr = item.pr %}
+            {% set appr = item.approval %}
+            <tr class="table-danger-subtle">
+              <td>
+                <span class="fw-bold font-monospace text-navy">{{ pr.pr_number }}</span>
+              </td>
+              <td>{{ pr.department.name if pr.department else '—' }}</td>
+              <td>
+                <span class="small fw-semibold">{{ pr.requester.full_name if pr.requester else '—' }}</span>
+              </td>
+              <td class="text-end fw-bold text-navy">
+                ₹{{ "{:,.2f}".format(pr.total_amount or 0) }}
+              </td>
+              <td>
+                <span class="badge bg-danger text-white">Level {{ appr.level }}</span>
+              </td>
+              <td>
+                {% if appr.approver %}
+                <div class="d-flex align-items-center gap-1">
+                  <div class="user-avatar" style="width: 24px; height: 24px; font-size: 0.7rem;">
+                    {{ appr.approver.full_name[0]|upper }}
+                  </div>
+                  <div>
+                    <div class="small fw-semibold text-navy">{{ appr.approver.full_name }}</div>
+                    <div class="text-xs text-muted">{{ appr.approver.email }}</div>
+                  </div>
+                </div>
+                {% else %}
+                <span class="small text-muted">{{ appr.approver_role }}</span>
+                {% endif %}
+              </td>
+              <td class="small fw-bold text-danger text-nowrap">
+                <i class="bi bi-calendar-x me-1"></i>
+                {{ appr.due_date.strftime('%b %d, %Y') if appr.due_date else 'Overdue' }}
+              </td>
+              <td>
+                <span class="badge-status badge-rejected">
+                  <i class="bi bi-clock-history"></i> Overdue
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Active Pending PRs Pipeline Table -->
+  <div class="table-card">
+    <div class="table-card-header d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-hourglass-split text-navy"></i>
+        <span>Active Requisitions Awaiting Approval</span>
+        <span class="badge bg-warning text-dark ms-1">{{ pending_prs|length }}</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>PR Number</th>
+            <th>Department</th>
+            <th>Requester</th>
+            <th class="text-end">Total Amount</th>
+            <th>Submitted On</th>
+            <th>Approval Progress</th>
+            <th>Urgency</th>
+            <th>Current Approvers</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if pending_prs and pending_prs|length > 0 %}
+            {% for pr in pending_prs %}
+            <tr>
+              <td>
+                <span class="fw-semibold text-navy font-monospace">{{ pr.pr_number }}</span>
+              </td>
+              <td>
+                {% if pr.department %}
+                <span class="badge bg-light text-navy border">
+                  {{ pr.department.name }}
+                </span>
+                {% else %}
+                <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="user-avatar" style="width: 26px; height: 26px; font-size: 0.72rem;">
+                    {{ pr.requester.full_name[0]|upper if pr.requester else 'U' }}
+                  </div>
+                  <span class="small text-navy">{{ pr.requester.full_name if pr.requester else '—' }}</span>
+                </div>
+              </td>
+              <td class="text-end fw-semibold text-navy font-monospace">
+                ₹{{ "{:,.2f}".format(pr.total_amount or 0) }}
+              </td>
+              <td class="small text-muted text-nowrap">
+                {{ pr.submitted_at.strftime('%b %d, %Y %H:%M') if pr.submitted_at else (pr.created_at.strftime('%b %d, %Y') if pr.created_at else '—') }}
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-1">
+                  {% set total_levels = pr.approvals|length %}
+                  {% if total_levels > 0 %}
+                    {% for appr in pr.approvals %}
+                      {% if appr.status == 'Approved' %}
+                      <span class="badge bg-success" title="Level {{ appr.level }}: Approved by {{ appr.approver.full_name if appr.approver else appr.approver_role }}">
+                        L{{ appr.level }} <i class="bi bi-check"></i>
+                      </span>
+                      {% elif appr.status == 'Pending' %}
+                      <span class="badge bg-warning text-dark" title="Level {{ appr.level }}: Pending review">
+                        L{{ appr.level }} <i class="bi bi-hourglass-split"></i>
+                      </span>
+                      {% else %}
+                      <span class="badge bg-light text-muted border" title="Level {{ appr.level }}: {{ appr.status }}">
+                        L{{ appr.level }}
+                      </span>
+                      {% endif %}
+                    {% endfor %}
+                  {% else %}
+                  <span class="badge bg-warning text-dark">L{{ pr.current_approval_level or 1 }} Pending</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                {% if pr.urgency == 'Critical' %}
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i>Critical
+                </span>
+                {% elif pr.urgency == 'High' %}
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">High</span>
+                {% elif pr.urgency == 'Low' %}
+                <span class="badge bg-light text-muted border">Low</span>
+                {% else %}
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Normal</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="small">
+                  {% set current_apprs = pr.approvals|selectattr('status', 'equalto', 'Pending')|list %}
+                  {% if current_apprs and current_apprs|length > 0 %}
+                    {% for a in current_apprs %}
+                      {% if a.approver %}
+                      <div class="text-navy fw-semibold">{{ a.approver.full_name }}</div>
+                      {% else %}
+                      <div class="text-muted">{{ a.approver_role }}</div>
+                      {% endif %}
+                    {% endfor %}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">
+                <i class="bi bi-check2-circle text-success fs-1 d-block mb-2"></i>
+                <div class="fw-semibold">No Pending Approvals</div>
+                <p class="small text-muted mb-0">The requisition approval pipeline is completely clear.</p>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

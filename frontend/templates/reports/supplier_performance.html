@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}Supplier Performance Report | ProcureSphere{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('reports.index') }}" class="text-decoration-none">Reports</a></li>
+    <li class="breadcrumb-item active text-muted" aria-current="page">Supplier Performance</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% macro render_stars(score) %}
+  <span class="d-inline-flex align-items-center rating-stars" title="{{ score }}/5.0">
+    {% for i in range(1, 6) %}
+      {% if score >= i %}
+        <i class="bi bi-star-fill text-warning me-0.5"></i>
+      {% elif score >= (i - 0.5) %}
+        <i class="bi bi-star-half text-warning me-0.5"></i>
+      {% else %}
+        <i class="bi bi-star text-muted opacity-40 me-0.5"></i>
+      {% endif %}
+    {% endfor %}
+    <span class="ms-1.5 fw-bold text-navy small">{{ '%.1f'|format(score or 0) }}</span>
+  </span>
+{% endmacro %}
+
+{% block content %}
+<div class="supplier-performance-page animate-in">
+  <!-- Top Navigation & Actions -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 page-header mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <a href="{{ url_for('reports.index') }}" class="btn btn-sm btn-outline-secondary rounded-circle" title="Back to Reports">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <h1 class="page-title mb-0">Supplier Performance Scorecards</h1>
+      </div>
+      <p class="page-subtitle">Multidimensional evaluation of active suppliers based on delivery timeliness, quality assurance, and pricing index.</p>
+    </div>
+    <!-- Export Actions -->
+    <div class="d-flex align-items-center gap-2">
+      <a href="{{ url_for('reports.supplier_performance_pdf') }}" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1 shadow-sm">
+        <i class="bi bi-file-earmark-pdf"></i>
+        <span>Download PDF</span>
+      </a>
+      <a href="{{ url_for('reports.supplier_performance_excel') }}" class="btn btn-outline-success btn-sm d-flex align-items-center gap-1 shadow-sm">
+        <i class="bi bi-file-earmark-excel"></i>
+        <span>Export Excel</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Summary Metric Strip -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="bi bi-patch-check"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ suppliers|length }}</div>
+          <div class="stat-label">Evaluated Vendors</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon teal">
+          <i class="bi bi-trophy"></i>
+        </div>
+        <div class="overflow-hidden">
+          <div class="stat-value text-truncate fs-5 fw-bold text-navy mt-1">
+            {{ suppliers[0].company_name if suppliers and suppliers|length > 0 else 'N/A' }}
+          </div>
+          <div class="stat-label">Top Ranked Vendor</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="bi bi-star"></i>
+        </div>
+        <div>
+          {% set valid_scores = suppliers | selectattr('overall_score') | map(attribute='overall_score') | list %}
+          <div class="stat-value">
+            {% if valid_scores and valid_scores|length > 0 %}
+              {{ '%.2f'|format(valid_scores|sum / valid_scores|length) }} / 5.0
+            {% else %}
+              0.00
+            {% endif %}
+          </div>
+          <div class="stat-label">Average Vendor Rating</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div>
+          {% set high_performers = suppliers | selectattr('overall_score', 'ge', 4.0) | list %}
+          <div class="stat-value">{{ high_performers|length }}</div>
+          <div class="stat-label">Tier-1 High Performers (≥4.0★)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card with Live Filter Search -->
+  <div class="card border-0 shadow-sm table-card">
+    <div class="table-card-header d-flex flex-wrap align-items-center justify-content-between gap-3 p-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="p-2 rounded bg-light text-navy">
+          <i class="bi bi-card-checklist"></i>
+        </span>
+        <h6 class="mb-0 fw-bold text-navy">Supplier Rankings &amp; Scorecard Breakdown</h6>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <div class="input-group input-group-sm" style="max-width: 260px;">
+          <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" id="supplierSearch" class="form-control border-start-0" placeholder="Search supplier or category..."/>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="supplierTable">
+        <thead>
+          <tr>
+            <th scope="col" class="ps-3" style="width: 50px;">Rank</th>
+            <th scope="col">Supplier / Enterprise</th>
+            <th scope="col">Category</th>
+            <th scope="col">Overall Score</th>
+            <th scope="col" style="min-width: 140px;">Delivery Score</th>
+            <th scope="col" style="min-width: 140px;">Quality Score</th>
+            <th scope="col" style="min-width: 140px;">Price Score</th>
+            <th scope="col" class="text-end pe-3">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if suppliers and suppliers|length > 0 %}
+            {% for s in suppliers %}
+            <tr>
+              <td class="ps-3">
+                {% if loop.index == 1 %}
+                  <span class="badge bg-warning text-dark rounded-circle p-2" title="Rank 1">🥇</span>
+                {% elif loop.index == 2 %}
+                  <span class="badge bg-secondary-subtle text-secondary rounded-circle p-2" title="Rank 2">🥈</span>
+                {% elif loop.index == 3 %}
+                  <span class="badge bg-danger-subtle text-danger rounded-circle p-2" title="Rank 3">🥉</span>
+                {% else %}
+                  <span class="text-muted fw-semibold small">#{{ loop.index }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="vendor-avatar">
+                    {{ s.company_name[:2].upper() }}
+                  </div>
+                  <div>
+                    <div class="fw-bold text-navy vendor-name">{{ s.company_name }}</div>
+                    <div class="small text-muted d-flex align-items-center gap-2">
+                      <span><i class="bi bi-person me-1"></i>{{ s.contact_person }}</span>
+                      {% if s.phone %}
+                      <span>• <i class="bi bi-telephone me-1"></i>{{ s.phone }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border category-tag">
+                  {{ s.category.name if s.category else 'General Goods' }}
+                </span>
+              </td>
+              <td>
+                <div>
+                  {{ render_stars(s.overall_score) }}
+                </div>
+              </td>
+              <td>
+                <div class="d-flex flex-column gap-1">
+                  <div class="d-flex justify-content-between small">
+                    <span class="text-muted"><i class="bi bi-truck text-primary me-1"></i>Delivery</span>
+                    <span class="fw-semibold">{{ '%.1f'|format(s.avg_delivery_score) }}/5</span>
+                  </div>
+                  <div class="progress" style="height: 5px;">
+                    <div class="progress-bar bg-info" role="progressbar"
+                         style="width: {{ (s.avg_delivery_score / 5.0 * 100)|round }}%;"
+                         aria-valuenow="{{ s.avg_delivery_score }}" aria-valuemin="0" aria-valuemax="5"></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex flex-column gap-1">
+                  <div class="d-flex justify-content-between small">
+                    <span class="text-muted"><i class="bi bi-shield-check text-success me-1"></i>Quality</span>
+                    <span class="fw-semibold">{{ '%.1f'|format(s.avg_quality_score) }}/5</span>
+                  </div>
+                  <div class="progress" style="height: 5px;">
+                    <div class="progress-bar bg-success" role="progressbar"
+                         style="width: {{ (s.avg_quality_score / 5.0 * 100)|round }}%;"
+                         aria-valuenow="{{ s.avg_quality_score }}" aria-valuemin="0" aria-valuemax="5"></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex flex-column gap-1">
+                  <div class="d-flex justify-content-between small">
+                    <span class="text-muted"><i class="bi bi-tag text-warning me-1"></i>Price</span>
+                    <span class="fw-semibold">{{ '%.1f'|format(s.avg_price_score) }}/5</span>
+                  </div>
+                  <div class="progress" style="height: 5px;">
+                    <div class="progress-bar bg-warning" role="progressbar"
+                         style="width: {{ (s.avg_price_score / 5.0 * 100)|round }}%;"
+                         aria-valuenow="{{ s.avg_price_score }}" aria-valuemin="0" aria-valuemax="5"></div>
+                  </div>
+                </div>
+              </td>
+              <td class="text-end pe-3">
+                {% if s.status == 'Active' %}
+                  <span class="badge-status badge-active"><i class="bi bi-check-circle"></i> Active</span>
+                {% elif s.status == 'Pending Validation' %}
+                  <span class="badge-status badge-pending-val"><i class="bi bi-clock"></i> Pending</span>
+                {% elif s.status == 'Blacklisted' %}
+                  <span class="badge-status badge-blacklisted"><i class="bi bi-slash-circle"></i> Blacklisted</span>
+                {% elif s.status == 'Rejected' %}
+                  <span class="badge-status badge-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
+                {% else %}
+                  <span class="badge-status badge-draft">{{ s.status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center py-5">
+                <div class="empty-state">
+                  <i class="bi bi-people text-muted fs-1 mb-2"></i>
+                  <h6>No supplier records available</h6>
+                  <p class="small text-muted mb-0">Active suppliers with completed PO evaluation will be listed here.</p>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.vendor-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(30,136,229,0.15), rgba(15,42,74,0.15));
+  color: #0F2A4A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.rating-stars i {
+  font-size: 0.9rem;
+}
+.text-navy {
+  color: #0F2A4A;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('supplierSearch');
+  const table = document.getElementById('supplierTable');
+  if (searchInput && table) {
+    searchInput.addEventListener('input', function() {
+      const term = this.value.toLowerCase().trim();
+      const rows = table.querySelectorAll('tbody tr');
+      rows.forEach(row => {
+        const nameEl = row.querySelector('.vendor-name');
+        const catEl = row.querySelector('.category-tag');
+        if (!nameEl) return;
+        const nameText = nameEl.textContent.toLowerCase();
+        const catText = catEl ? catEl.textContent.toLowerCase() : '';
+        if (nameText.includes(term) || catText.includes(term)) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    });
+  }
+});
+</script>
+{% endblock %}

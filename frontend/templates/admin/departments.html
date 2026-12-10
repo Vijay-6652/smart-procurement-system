@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+
+{% block title %}Departments & Budgets{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none">Admin</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Departments</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="page-title"><i class="bi bi-diagram-3-fill text-primary me-2"></i>Departments & Budgets</h1>
+      <p class="page-subtitle">Configure cost centers, assign approval authority, and track real-time budget utilization</p>
+    </div>
+    <div>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createDeptModal">
+        <i class="bi bi-plus-circle-fill me-1"></i> Create Department
+      </button>
+    </div>
+  </div>
+
+  <!-- Departments Table Card -->
+  <div class="table-card">
+    <div class="table-card-header d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-building-gear text-navy"></i>
+        <span>Organizational Departments</span>
+        <span class="badge bg-secondary-subtle text-secondary ms-1">{{ departments|length }}</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Dept & Code</th>
+            <th>Department Head</th>
+            <th class="text-end">Allocated Budget</th>
+            <th class="text-end">Committed Spend</th>
+            <th class="text-end">Remaining</th>
+            <th style="min-width: 170px;">Utilization</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if departments and departments|length > 0 %}
+            {% for d in departments %}
+            <tr>
+              <td>
+                <div>
+                  <div class="fw-semibold text-navy">{{ d.name }}</div>
+                  <span class="badge bg-light text-muted border font-monospace">{{ d.code }}</span>
+                  {% if d.description %}
+                  <span class="small text-muted ms-1 text-truncate d-none d-lg-inline" style="max-width: 180px;" title="{{ d.description }}">
+                    • {{ d.description }}
+                  </span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                {% if d.head %}
+                <div class="d-flex align-items-center gap-2">
+                  <div class="user-avatar" style="width: 28px; height: 28px; font-size: 0.75rem;">
+                    {{ d.head.full_name[0]|upper }}
+                  </div>
+                  <div>
+                    <div class="small fw-semibold text-navy">{{ d.head.full_name }}</div>
+                    <div class="text-xs text-muted">{{ d.head.email }}</div>
+                  </div>
+                </div>
+                {% else %}
+                <span class="text-muted small italic">Not Assigned</span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-semibold text-navy">
+                ₹{{ "{:,.2f}".format(d.budget or 0) }}
+              </td>
+              <td class="text-end fw-semibold text-secondary">
+                ₹{{ "{:,.2f}".format(d.used_budget or 0) }}
+              </td>
+              <td class="text-end fw-semibold {% if d.remaining_budget < 0 %}text-danger{% else %}text-success{% endif %}">
+                ₹{{ "{:,.2f}".format(d.remaining_budget or 0) }}
+              </td>
+              <td>
+                {% set pct = d.budget_utilization_pct or 0 %}
+                <div class="d-flex align-items-center justify-content-between small mb-1">
+                  <span class="fw-semibold {% if pct > 90 %}text-danger{% elif pct > 75 %}text-warning{% else %}text-muted{% endif %}">
+                    {{ pct }}%
+                  </span>
+                </div>
+                <div class="progress" style="height: 7px;">
+                  <div class="progress-bar {% if pct > 90 %}bg-danger{% elif pct > 75 %}bg-warning{% else %}bg-success{% endif %}" 
+                       role="progressbar" 
+                       style="width: {{ pct if pct <= 100 else 100 }}%;" 
+                       aria-valuenow="{{ pct }}" 
+                       aria-valuemin="0" 
+                       aria-valuemax="100"></div>
+                </div>
+              </td>
+              <td>
+                {% if d.is_active %}
+                <span class="badge-status badge-active"><i class="bi bi-check-circle-fill"></i> Active</span>
+                {% else %}
+                <span class="badge-status badge-rejected"><i class="bi bi-dash-circle-fill"></i> Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <!-- Edit Modal Trigger -->
+                <button type="button" class="btn btn-outline-primary btn-sm me-1" 
+                        data-bs-toggle="modal" data-bs-target="#editDeptModal{{ d.id }}" title="Edit Department">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+
+                <!-- Toggle Active Form -->
+                <form action="{{ url_for('admin.toggle_department', dept_id=d.id) }}" method="POST" class="d-inline"
+                      onsubmit="return confirm('Are you sure you want to {{ 'deactivate' if d.is_active else 'activate' }} department {{ d.name }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  {% if d.is_active %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm" title="Deactivate Department">
+                    <i class="bi bi-pause-circle"></i>
+                  </button>
+                  {% else %}
+                  <button type="submit" class="btn btn-outline-success btn-sm" title="Activate Department">
+                    <i class="bi bi-play-circle"></i>
+                  </button>
+                  {% endif %}
+                </form>
+              </td>
+            </tr>
+
+            <!-- Edit Department Modal -->
+            <div class="modal fade" id="editDeptModal{{ d.id }}" tabindex="-1" aria-labelledby="editDeptModalLabel{{ d.id }}" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                  <form action="{{ url_for('admin.edit_department', dept_id=d.id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <div class="modal-header bg-light">
+                      <h5 class="modal-title fw-bold text-navy" id="editDeptModalLabel{{ d.id }}">
+                        <i class="bi bi-pencil-square text-primary me-2"></i>Edit Department: {{ d.name }}
+                      </h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                      <div class="row g-2 mb-3">
+                        <div class="col-md-8">
+                          <label for="edit_name_{{ d.id }}" class="form-label">Department Name <span class="text-danger">*</span></label>
+                          <input type="text" id="edit_name_{{ d.id }}" name="name" class="form-control" value="{{ d.name }}" required/>
+                        </div>
+                        <div class="col-md-4">
+                          <label for="edit_code_{{ d.id }}" class="form-label">Dept Code <span class="text-danger">*</span></label>
+                          <input type="text" id="edit_code_{{ d.id }}" name="code" class="form-control font-monospace text-uppercase" value="{{ d.code }}" required/>
+                        </div>
+                      </div>
+
+                      <div class="mb-3">
+                        <label for="edit_budget_{{ d.id }}" class="form-label">Fiscal Budget (₹) <span class="text-danger">*</span></label>
+                        <input type="number" step="0.01" id="edit_budget_{{ d.id }}" name="budget" class="form-control" value="{{ d.budget }}" required/>
+                        <div class="form-text">Current spent budget: ₹{{ "{:,.2f}".format(d.used_budget) }}</div>
+                      </div>
+
+                      <div class="mb-3">
+                        <label for="edit_head_{{ d.id }}" class="form-label">Department Head (Approver)</label>
+                        <select id="edit_head_{{ d.id }}" name="head_user_id" class="form-select">
+                          <option value="">None / Unassigned</option>
+                          {% for approver in approvers %}
+                          <option value="{{ approver.id }}" {% if d.head_user_id == approver.id %}selected{% endif %}>
+                            {{ approver.full_name }} ({{ approver.email }})
+                          </option>
+                          {% endfor %}
+                        </select>
+                      </div>
+
+                      <div class="mb-3">
+                        <label for="edit_desc_{{ d.id }}" class="form-label">Description / Scope</label>
+                        <textarea id="edit_desc_{{ d.id }}" name="description" class="form-control" rows="3">{{ d.description or '' }}</textarea>
+                      </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                      <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                      <button type="submit" class="btn btn-primary btn-sm px-3">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">
+                <i class="bi bi-diagram-3 fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                <div class="fw-semibold">No Departments Configured</div>
+                <p class="small text-muted mb-3">Add departments to allocate budgets and enable purchase requisition routing.</p>
+                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#createDeptModal">
+                  Create First Department
+                </button>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Create Department Modal -->
+<div class="modal fade" id="createDeptModal" tabindex="-1" aria-labelledby="createDeptModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <form action="{{ url_for('admin.create_department') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold text-navy" id="createDeptModalLabel">
+            <i class="bi bi-diagram-3-fill text-primary me-2"></i>Create New Department
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-2 mb-3">
+            <div class="col-md-8">
+              <label for="create_name" class="form-label">Department Name <span class="text-danger">*</span></label>
+              <input type="text" id="create_name" name="name" class="form-control" placeholder="e.g. Information Technology" required/>
+            </div>
+            <div class="col-md-4">
+              <label for="create_code" class="form-label">Code <span class="text-danger">*</span></label>
+              <input type="text" id="create_code" name="code" class="form-control font-monospace text-uppercase" placeholder="IT" required/>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="create_budget" class="form-label">Allocated Budget (₹) <span class="text-danger">*</span></label>
+            <input type="number" step="0.01" id="create_budget" name="budget" class="form-control" placeholder="1000000.00" required/>
+          </div>
+
+          <div class="mb-3">
+            <label for="create_head" class="form-label">Department Head (Approver)</label>
+            <select id="create_head" name="head_user_id" class="form-select">
+              <option value="">None / Unassigned</option>
+              {% for approver in approvers %}
+              <option value="{{ approver.id }}">{{ approver.full_name }} ({{ approver.email }})</option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Must be a user with the 'Approver' role.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="create_description" class="form-label">Description / Cost Center Purpose</label>
+            <textarea id="create_description" name="description" class="form-control" rows="3" placeholder="Procurement of IT infrastructure, cloud software licenses, and hardware assets..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-check-circle me-1"></i> Create Department
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

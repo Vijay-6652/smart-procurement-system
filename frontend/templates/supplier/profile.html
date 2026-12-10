@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — Supplier Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="bi bi-building me-2 text-primary"></i>Company Profile</h4>
+</div>
+
+{% if not supplier %}
+<div class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>Supplier profile not found. Please contact the administrator.
+</div>
+{% else %}
+
+<div class="row">
+  <!-- Company Info -->
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-primary text-white">
+        <h6 class="mb-0"><i class="bi bi-building me-2"></i>Company Information</h6>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr>
+            <td class="text-muted" style="width:45%">Company Name</td>
+            <td><strong>{{ supplier.company_name }}</strong></td>
+          </tr>
+          <tr>
+            <td class="text-muted">GST ID</td>
+            <td>{{ supplier.gst_id or '—' }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Category</td>
+            <td>{{ supplier.category.name if supplier.category else '—' }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Address</td>
+            <td>{{ supplier.address or '—' }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Status</td>
+            <td>
+              {% if supplier.status == 'Active' %}<span class="badge bg-success">Active</span>
+              {% elif supplier.status == 'Pending Validation' %}<span class="badge bg-warning text-dark">Pending Validation</span>
+              {% elif supplier.status == 'Blacklisted' %}<span class="badge bg-danger">Blacklisted</span>
+              {% else %}<span class="badge bg-secondary">{{ supplier.status }}</span>{% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted">Member Since</td>
+            <td>{{ supplier.created_at.strftime('%d %b %Y') }}</td>
+          </tr>
+          {% if supplier.validated_at %}
+          <tr>
+            <td class="text-muted">Validated On</td>
+            <td>{{ supplier.validated_at.strftime('%d %b %Y') }}</td>
+          </tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Info -->
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-person-rolodex me-2"></i>Contact Information</h6>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr>
+            <td class="text-muted" style="width:45%">Contact Person</td>
+            <td>{{ supplier.contact_person }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Email</td>
+            <td>{{ supplier.email }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Phone</td>
+            <td>{{ supplier.phone or '—' }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Banking Info -->
+    <div class="card shadow-sm border-0 mt-3">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-bank me-2"></i>Banking Details</h6>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr>
+            <td class="text-muted" style="width:45%">Bank Name</td>
+            <td>{{ supplier.bank_name or '—' }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Account Number</td>
+            <td>{% if supplier.bank_account %}{{ supplier.bank_account[:4] }}***{{ supplier.bank_account[-4:] }}{% else %}—{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">IFSC Code</td>
+            <td>{{ supplier.bank_ifsc or '—' }}</td>
+          </tr>
+        </table>
+        <div class="alert alert-info mt-2 mb-0 py-2 px-3 small">
+          <i class="bi bi-info-circle me-1"></i>To update banking details, contact the procurement administrator.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Performance Ratings -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h6 class="mb-0"><i class="bi bi-star me-2"></i>Performance Ratings</h6>
+    {% if supplier.overall_score > 0 %}
+    <div>
+      Overall Score:
+      <strong class="text-warning ms-1">
+        {% for i in range(5) %}
+          {% if i < supplier.overall_score|int %}<i class="bi bi-star-fill text-warning"></i>
+          {% elif i < supplier.overall_score %}<i class="bi bi-star-half text-warning"></i>
+          {% else %}<i class="bi bi-star text-muted"></i>{% endif %}
+        {% endfor %}
+        {{ '%.1f'|format(supplier.overall_score) }}/5
+      </strong>
+    </div>
+    {% endif %}
+  </div>
+  <div class="card-body p-0">
+    {% if ratings %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th class="text-center">Delivery</th>
+            <th class="text-center">Quality</th>
+            <th class="text-center">Price</th>
+            <th>Comments</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in ratings %}
+          <tr>
+            <td>{{ r.created_at.strftime('%d %b %Y') }}</td>
+            <td class="text-center">
+              <span class="badge {% if r.delivery_score >= 4 %}bg-success{% elif r.delivery_score >= 3 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ r.delivery_score }}/5
+              </span>
+            </td>
+            <td class="text-center">
+              <span class="badge {% if r.quality_score >= 4 %}bg-success{% elif r.quality_score >= 3 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ r.quality_score }}/5
+              </span>
+            </td>
+            <td class="text-center">
+              <span class="badge {% if r.price_score >= 4 %}bg-success{% elif r.price_score >= 3 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ r.price_score }}/5
+              </span>
+            </td>
+            <td><small class="text-muted">{{ r.comments or '—' }}</small></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-star fs-1 d-block mb-2"></i>No ratings received yet.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}

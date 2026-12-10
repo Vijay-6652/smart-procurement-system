@@ -1,0 +1,517 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block head %}
+<!-- Chart.js for data visualization -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  .glass-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(224, 231, 239, 0.9);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 20px rgba(15, 42, 74, 0.06);
+    transition: all var(--transition);
+  }
+  .glass-card:hover {
+    box-shadow: 0 8px 30px rgba(15, 42, 74, 0.12);
+  }
+  .stat-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .stat-card-link .stat-card {
+    height: 100%;
+  }
+  .quick-action-btn {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: all var(--transition);
+  }
+  .quick-action-btn:hover {
+    background: #f0f7ff;
+    border-color: var(--teal);
+    color: var(--teal);
+    transform: translateY(-2px);
+  }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none">Admin</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+
+  <!-- Page Header -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="page-title"><i class="bi bi-speedometer2 text-primary me-2"></i>Executive Overview</h1>
+      <p class="page-subtitle">Real-time procurement operations, budget utilization & system metrics</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <a href="{{ url_for('admin.workflow_monitor') }}" class="btn btn-outline-secondary btn-sm px-3">
+        <i class="bi bi-activity me-1"></i> Workflow Monitor
+      </a>
+      <a href="{{ url_for('admin.add_supplier') }}" class="btn btn-primary btn-sm px-3">
+        <i class="bi bi-plus-circle me-1"></i> Add Supplier
+      </a>
+    </div>
+  </div>
+
+  {% if contact_messages and contact_messages > 0 %}
+  <!-- Contact Messages Banner -->
+  <div class="alert alert-info alert-dismissible fade show d-flex align-items-center justify-content-between p-3 mb-4" role="alert" style="border-left: 4px solid var(--teal);">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-envelope-exclamation-fill fs-5 text-primary"></i>
+      <div>
+        <strong>{{ contact_messages }} new inquiry message(s)</strong> waiting in your contact inbox.
+      </div>
+    </div>
+    <a href="{{ url_for('admin.messages') }}" class="btn btn-sm btn-navy">Review Inquiries</a>
+  </div>
+  {% endif %}
+
+  <!-- 8 Stat Cards in Grid (2 rows x 4 cols) -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4">
+    <!-- 1. Total Users -->
+    <div class="col">
+      <a href="{{ url_for('admin.users') }}" class="stat-card-link">
+        <div class="stat-card glass-card">
+          <div class="stat-icon navy">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div>
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <div class="stat-label">Total Users</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- 2. Active Suppliers -->
+    <div class="col">
+      <a href="{{ url_for('admin.suppliers', status='Active') }}" class="stat-card-link">
+        <div class="stat-card glass-card">
+          <div class="stat-icon teal">
+            <i class="bi bi-building-check"></i>
+          </div>
+          <div>
+            <div class="stat-value">{{ stats.active_suppliers }}</div>
+            <div class="stat-label">Active Suppliers</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- 3. Pending Suppliers -->
+    <div class="col">
+      <a href="{{ url_for('admin.suppliers', status='Pending Validation') }}" class="stat-card-link">
+        <div class="stat-card glass-card">
+          <div class="stat-icon orange">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+          <div>
+            <div class="stat-value">{{ stats.pending_suppliers }}</div>
+            <div class="stat-label">Pending Suppliers</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- 4. Total Departments -->
+    <div class="col">
+      <a href="{{ url_for('admin.departments') }}" class="stat-card-link">
+        <div class="stat-card glass-card">
+          <div class="stat-icon purple">
+            <i class="bi bi-diagram-3-fill"></i>
+          </div>
+          <div>
+            <div class="stat-value">{{ stats.total_departments }}</div>
+            <div class="stat-label">Departments</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- 5. Total PRs -->
+    <div class="col">
+      <a href="{{ url_for('admin.workflow_monitor') }}" class="stat-card-link">
+        <div class="stat-card glass-card">
+          <div class="stat-icon navy">
+            <i class="bi bi-file-earmark-text-fill"></i>
+          </div>
+          <div>
+            <div class="stat-value">{{ stats.total_prs }}</div>
+            <div class="stat-label">Total PRs</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- 6. Pending PRs -->
+    <div class="col">
+      <a href="{{ url_for('admin.workflow_monitor') }}" class="stat-card-link">
+        <div class="stat-card glass-card">
+          <div class="stat-icon orange">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <div>
+            <div class="stat-value">{{ stats.pending_prs }}</div>
+            <div class="stat-label">Pending PRs</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- 7. Total POs -->
+    <div class="col">
+      <div class="stat-card glass-card">
+        <div class="stat-icon green">
+          <i class="bi bi-cart-check-fill"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ stats.total_pos }}</div>
+          <div class="stat-label">Purchase Orders</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Total Spend -->
+    <div class="col">
+      <div class="stat-card glass-card">
+        <div class="stat-icon green">
+          <i class="bi bi-cash-stack"></i>
+        </div>
+        <div>
+          <div class="stat-value text-success">₹{{ "{:,.2f}".format(stats.total_spend or 0) }}</div>
+          <div class="stat-label">Total PO Spend</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row: Spend Chart & Pending Suppliers -->
+  <div class="row g-4 mb-4">
+    <!-- Spend by Department Chart -->
+    <div class="col-lg-8">
+      <div class="card glass-card h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-bar-chart-fill text-primary"></i>
+            <span>Department Spend Breakdown</span>
+          </div>
+          <span class="badge bg-light text-muted border">Cumulative Spend</span>
+        </div>
+        <div class="card-body">
+          {% if dept_spend and dept_spend|length > 0 %}
+          <div style="height: 310px; position: relative;">
+            <canvas id="deptChart"></canvas>
+          </div>
+          {% else %}
+          <div class="empty-state py-5">
+            <i class="bi bi-bar-chart"></i>
+            <h6>No Spend Data Recorded</h6>
+            <p class="small text-muted mb-0">Department spend will display here once Purchase Orders are executed.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Suppliers Section -->
+    <div class="col-lg-4">
+      <div class="card glass-card h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-shield-check text-warning"></i>
+            <span>Suppliers Awaiting Validation</span>
+          </div>
+          <span class="badge bg-warning text-dark">{{ pending_suppliers|length }}</span>
+        </div>
+        <div class="card-body p-0">
+          {% if pending_suppliers and pending_suppliers|length > 0 %}
+          <div class="list-group list-group-flush">
+            {% for s in pending_suppliers %}
+            <div class="list-group-item p-3 d-flex align-items-center justify-content-between gap-2">
+              <div class="overflow-hidden">
+                <div class="fw-semibold text-truncate text-navy" title="{{ s.company_name }}">{{ s.company_name }}</div>
+                <div class="small text-muted text-truncate"><i class="bi bi-envelope me-1"></i>{{ s.email }}</div>
+                <div class="text-xs text-muted mt-1">
+                  <i class="bi bi-calendar3 me-1"></i>{{ s.created_at.strftime('%b %d, %Y') if s.created_at else 'Recent' }}
+                </div>
+              </div>
+              <a href="{{ url_for('admin.supplier_detail', supplier_id=s.id) }}" class="btn btn-outline-primary btn-sm flex-shrink-0">
+                Review <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="p-3 text-center border-top">
+            <a href="{{ url_for('admin.suppliers', status='Pending Validation') }}" class="small fw-semibold text-decoration-none text-teal">
+              View all pending suppliers <i class="bi bi-chevron-right"></i>
+            </a>
+          </div>
+          {% else %}
+          <div class="empty-state py-5">
+            <i class="bi bi-check-circle text-success fs-2"></i>
+            <h6>All Caught Up!</h6>
+            <p class="small text-muted mb-0">No new supplier registration requests pending approval.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row: Recent PRs Table & Recent Audit Log -->
+  <div class="row g-4">
+    <!-- Recent PRs -->
+    <div class="col-lg-7">
+      <div class="table-card glass-card">
+        <div class="table-card-header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-receipt text-primary"></i>
+            <span>Recent Purchase Requisitions</span>
+          </div>
+          <a href="{{ url_for('admin.workflow_monitor') }}" class="btn btn-sm btn-link text-decoration-none text-teal p-0">
+            View All <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>PR Number</th>
+                <th>Department</th>
+                <th>Requester</th>
+                <th class="text-end">Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if recent_prs and recent_prs|length > 0 %}
+                {% for pr in recent_prs %}
+                <tr>
+                  <td>
+                    <span class="fw-semibold text-navy">{{ pr.pr_number }}</span>
+                  </td>
+                  <td>{{ pr.department.name if pr.department else '—' }}</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="user-avatar" style="width: 26px; height: 26px; font-size: 0.72rem;">
+                        {{ pr.requester.full_name[0]|upper if pr.requester and pr.requester.full_name else 'U' }}
+                      </div>
+                      <span class="small">{{ pr.requester.full_name if pr.requester else 'Unknown' }}</span>
+                    </div>
+                  </td>
+                  <td class="text-end fw-semibold text-navy">
+                    ₹{{ "{:,.2f}".format(pr.total_amount or 0) }}
+                  </td>
+                  <td>
+                    {% if pr.status == 'Approved' %}
+                    <span class="badge-status badge-approved"><i class="bi bi-check-circle"></i> Approved</span>
+                    {% elif pr.status == 'Pending' %}
+                    <span class="badge-status badge-pending"><i class="bi bi-clock"></i> Pending (L{{ pr.current_approval_level }})</span>
+                    {% elif pr.status == 'Ordered' %}
+                    <span class="badge-status badge-ordered"><i class="bi bi-cart"></i> Ordered</span>
+                    {% elif pr.status == 'Rejected' %}
+                    <span class="badge-status badge-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
+                    {% elif pr.status == 'Cancelled' %}
+                    <span class="badge-status badge-cancelled">Cancelled</span>
+                    {% else %}
+                    <span class="badge-status badge-draft">{{ pr.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="small text-muted">
+                    {{ pr.created_at.strftime('%b %d, %Y') if pr.created_at else '—' }}
+                  </td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">
+                    <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                    No purchase requisitions found.
+                  </td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Audit Logs -->
+    <div class="col-lg-5">
+      <div class="table-card glass-card">
+        <div class="table-card-header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-journal-text text-navy"></i>
+            <span>Recent System Audit Activity</span>
+          </div>
+          <a href="{{ url_for('admin.audit_log') }}" class="btn btn-sm btn-link text-decoration-none text-teal p-0">
+            Full Log <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>User</th>
+                <th>Target</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if recent_logs and recent_logs|length > 0 %}
+                {% for log in recent_logs %}
+                <tr>
+                  <td>
+                    <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.72rem;">
+                      {{ log.action }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="small fw-semibold text-truncate d-inline-block" style="max-width: 120px;" title="{{ log.user.full_name if log.user else 'System' }}">
+                      {{ log.user.full_name if log.user else 'System' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.7rem;">
+                      {{ log.entity or '—' }} {% if log.entity_id %}#{{ log.entity_id }}{% endif %}
+                    </span>
+                  </td>
+                  <td class="small text-muted text-nowrap">
+                    {{ log.timestamp.strftime('%H:%M • %b %d') if log.timestamp else '—' }}
+                  </td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="4" class="text-center py-4 text-muted">
+                    <i class="bi bi-clipboard-check fs-4 d-block mb-1"></i>
+                    No recent audit logs available.
+                  </td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if dept_spend and dept_spend|length > 0 %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('deptChart');
+    if (!ctx) return;
+
+    const deptLabels = [
+      {% for name, amt in dept_spend %}
+        {{ name|tojson }}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+
+    const deptData = [
+      {% for name, amt in dept_spend %}
+        {{ (amt or 0)|round(2) }}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+
+    // Generate colors
+    const colors = [
+      '#1E88E5', '#0F2A4A', '#2E7D32', '#F57C00', '#7B1FA2',
+      '#00897B', '#C2185B', '#3949AB', '#D81B60', '#546E7A'
+    ];
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: deptLabels,
+        datasets: [{
+          label: 'Total Spend (₹)',
+          data: deptData,
+          backgroundColor: deptLabels.map((_, i) => colors[i % colors.length] + 'CC'),
+          borderColor: deptLabels.map((_, i) => colors[i % colors.length]),
+          borderWidth: 1.5,
+          borderRadius: 8,
+          maxBarThickness: 45
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                return ' Total Spend: ₹' + Number(context.raw).toLocaleString('en-IN', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                });
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: {
+              color: 'rgba(224, 231, 239, 0.6)'
+            },
+            ticks: {
+              callback: function (val) {
+                return '₹' + Number(val).toLocaleString('en-IN');
+              },
+              font: {
+                family: 'Inter',
+                size: 11
+              }
+            }
+          },
+          x: {
+            grid: {
+              display: false
+            },
+            ticks: {
+              font: {
+                family: 'Inter',
+                size: 11
+              }
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}
