@@ -1,0 +1,472 @@
+{% extends 'base' %}
+
+{% block title %}How It Works{% endblock %}
+{% block meta_desc %}Discover the 5-step end-to-end procurement process in ProcureSphere, from requisition initiation to PO closure.{% endblock %}
+
+{% block public_content %}
+<!-- ══════════════════════════════════════════ PUBLIC NAVBAR ══════════════════════ -->
+<nav class="navbar navbar-expand-lg public-nav sticky-top">
+  <div class="container">
+    <a class="public-brand d-flex align-items-center gap-2" href="{{ url_for('public.home') }}">
+      <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+      <span class="public-brand-text">ProcureSphere</span>
+    </a>
+    <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavCollapse" aria-controls="publicNavCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-2"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="publicNavCollapse">
+      <div class="public-nav-links ms-auto me-lg-4">
+        <a href="{{ url_for('public.home') }}" class="{% if request.endpoint == 'public.home' %}active text-white bg-white bg-opacity-10{% endif %}">Home</a>
+        <a href="{{ url_for('public.about') }}" class="{% if request.endpoint == 'public.about' %}active text-white bg-white bg-opacity-10{% endif %}">About</a>
+        <a href="{{ url_for('public.how_it_works') }}" class="{% if request.endpoint == 'public.how_it_works' %}active text-white bg-white bg-opacity-10{% endif %}">How it Works</a>
+        <a href="{{ url_for('public.features') }}" class="{% if request.endpoint == 'public.features' %}active text-white bg-white bg-opacity-10{% endif %}">Features</a>
+        <a href="{{ url_for('public.faq') }}" class="{% if request.endpoint == 'public.faq' %}active text-white bg-white bg-opacity-10{% endif %}">FAQ</a>
+        <a href="{{ url_for('public.contact') }}" class="{% if request.endpoint == 'public.contact' %}active text-white bg-white bg-opacity-10{% endif %}">Contact</a>
+      </div>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3 fw-semibold">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm px-3 fw-semibold">Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════ HERO SECTION ══════════════════════ -->
+<header class="py-5 text-white position-relative" style="background: linear-gradient(135deg, var(--navy) 0%, #1565C0 70%, #0D47A1 100%);">
+  <div class="container py-4 text-center">
+    <span class="hero-badge animate-in mb-3">
+      <i class="bi bi-arrow-repeat me-1"></i> The Procurement Lifecycle
+    </span>
+    <h1 class="display-5 fw-bold mb-3 animate-in animate-delay-1">
+      How ProcureSphere Works
+    </h1>
+    <p class="fs-5 text-white-50 max-w-700 mx-auto animate-in animate-delay-2">
+      From initial requisition creation to final supplier fulfillment and invoice closure — an automated, auditable, and transparent 5-step journey.
+    </p>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════ 5 STEP WORKFLOW ══════════════════════ -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+        Step-by-Step Flow
+      </span>
+      <h2 class="fw-bold mb-3" style="color: #0F2A4A;">The 5-Step Procurement Journey</h2>
+      <p class="text-muted">
+        Every transaction follows a strictly defined yet flexible path, giving all parties complete clarity on ownership and deliverables.
+      </p>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="row align-items-center g-5 mb-5 pb-4 border-bottom border-light">
+      <div class="col-lg-6 order-lg-1">
+        <div class="d-inline-flex align-items-center gap-2 badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-3">
+          <span class="badge bg-primary rounded-circle px-2 py-1">1</span> PR Created
+        </div>
+        <h3 class="fw-bold mb-3" style="color: #0F2A4A;">Department Users Initiate Requisitions</h3>
+        <p class="text-muted leading-relaxed mb-3">
+          Department employees draft purchase requests specifying goods or services required, category codes, quantities, target dates, and detailed line items.
+        </p>
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Auto-budget check
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Spec sheet file uploads
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Priority & urgency indicators
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Auto-assigned PR tracking ID
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 order-lg-2">
+        <div class="p-4 rounded-4 shadow-sm border border-light" style="background: #F8FAFC;">
+          <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
+            <div class="fw-bold text-navy"><i class="bi bi-file-earmark-plus text-primary me-2"></i>New Requisition</div>
+            <span class="badge badge-status badge-pending">Draft &rarr; Submitted</span>
+          </div>
+          <div class="p-3 bg-white rounded-3 border mb-2">
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Item: Cloud Server Cluster</span>
+              <span class="fw-bold text-dark">$14,500.00</span>
+            </div>
+            <div class="small text-muted">Category: IT Hardware & Infrastructure &bull; Qty: 4</div>
+          </div>
+          <div class="p-2 small text-muted d-flex align-items-center gap-2">
+            <i class="bi bi-info-circle text-primary"></i> Budget verified against Q4 Department Allocation.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="row align-items-center g-5 mb-5 pb-4 border-bottom border-light">
+      <div class="col-lg-6 order-lg-2">
+        <div class="d-inline-flex align-items-center gap-2 badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill fw-bold mb-3" style="color: #E65100 !important;">
+          <span class="badge bg-warning text-dark rounded-circle px-2 py-1">2</span> Approval Chain
+        </div>
+        <h3 class="fw-bold mb-3" style="color: #0F2A4A;">Dynamic Multi-Tier Approval Chain</h3>
+        <p class="text-muted leading-relaxed mb-3">
+          ProcureSphere evaluates the requisition total and department rules, instantly routing the request to the required approval tier (Manager, Department Head, Finance Director).
+        </p>
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Tiered spend matrices
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Real-time notification alerts
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Rejection rationale comments
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Immutable approval audit log
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 order-lg-1">
+        <div class="p-4 rounded-4 shadow-sm border border-light" style="background: #F8FAFC;">
+          <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
+            <div class="fw-bold text-navy"><i class="bi bi-diagram-3 text-warning me-2"></i>Approval Workflow</div>
+            <span class="badge badge-status badge-approved"><i class="bi bi-check2"></i> Tier 1 Approved</span>
+          </div>
+          <div class="timeline ps-4 mb-2">
+            <div class="timeline-item mb-3">
+              <div class="timeline-dot approved"></div>
+              <div class="small fw-bold">Department Head</div>
+              <div class="text-muted" style="font-size: 0.78rem;">Approved • "Within quarterly equipment budget"</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot pending"></div>
+              <div class="small fw-bold">Finance Controller (> $10k)</div>
+              <div class="text-warning" style="font-size: 0.78rem;">Pending Action • Notification dispatched</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="row align-items-center g-5 mb-5 pb-4 border-bottom border-light">
+      <div class="col-lg-6 order-lg-1">
+        <div class="d-inline-flex align-items-center gap-2 badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-bold mb-3">
+          <span class="badge bg-success rounded-circle px-2 py-1">3</span> PO Generated
+        </div>
+        <h3 class="fw-bold mb-3" style="color: #0F2A4A;">Procurement Generates Purchase Order</h3>
+        <p class="text-muted leading-relaxed mb-3">
+          Once all approvals are secured, Procurement Officers convert the approved PR into a formal Purchase Order. The system binds selected suppliers, commercial terms, and delivers an official PO document.
+        </p>
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Auto PO numbering scheme
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> One-click PDF PO export
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Delivery date commitments
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Direct portal dispatch
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 order-lg-2">
+        <div class="p-4 rounded-4 shadow-sm border border-light" style="background: #F8FAFC;">
+          <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
+            <div class="fw-bold text-navy"><i class="bi bi-file-earmark-text text-success me-2"></i>Purchase Order PO-2026-0142</div>
+            <span class="badge badge-status badge-ordered">Dispatched</span>
+          </div>
+          <div class="bg-white p-3 rounded-3 border mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted">Vendor:</span>
+              <span class="fw-bold">OmniTech Solutions Ltd.</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted">Payment Terms:</span>
+              <span>Net 30 Days</span>
+            </div>
+            <div class="d-flex justify-content-between small">
+              <span class="text-muted">Total Amount:</span>
+              <span class="fw-bold text-success">$14,500.00</span>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary w-100"><i class="bi bi-file-pdf me-1 text-danger"></i> View Generated PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="row align-items-center g-5 mb-5 pb-4 border-bottom border-light">
+      <div class="col-lg-6 order-lg-2">
+        <div class="d-inline-flex align-items-center gap-2 badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill fw-bold mb-3" style="color: #0277BD !important;">
+          <span class="badge bg-info text-white rounded-circle px-2 py-1">4</span> Supplier Delivers
+        </div>
+        <h3 class="fw-bold mb-3" style="color: #0F2A4A;">Supplier Portal Fulfillment & Updates</h3>
+        <p class="text-muted leading-relaxed mb-3">
+          Onboarded suppliers log in to their dedicated Supplier Portal to review assigned POs, confirm acceptance, upload shipping tracking details, and coordinate delivery milestones.
+        </p>
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Supplier order acknowledgement
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Delivery date confirmation
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Real-time order status tracking
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Direct communication notes
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 order-lg-1">
+        <div class="p-4 rounded-4 shadow-sm border border-light" style="background: #F8FAFC;">
+          <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
+            <div class="fw-bold text-navy"><i class="bi bi-truck text-info me-2"></i>Supplier Fulfillment Console</div>
+            <span class="badge bg-info text-white">In Transit</span>
+          </div>
+          <div class="bg-white p-3 rounded-3 border mb-2">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small text-muted">Carrier: FedEx Express Freight</span>
+              <span class="badge bg-success bg-opacity-10 text-success">On Schedule</span>
+            </div>
+            <div class="small text-muted">Tracking #: FDX-883920194 &bull; ETA: 2 Business Days</div>
+          </div>
+          <div class="p-2 small text-muted">
+            <i class="bi bi-check2-all text-success me-1"></i> Both parties notified automatically via system alerts.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 order-lg-1">
+        <div class="d-inline-flex align-items-center gap-2 badge bg-dark bg-opacity-10 text-dark px-3 py-2 rounded-pill fw-bold mb-3">
+          <span class="badge bg-dark rounded-circle px-2 py-1">5</span> Invoice & Close
+        </div>
+        <h3 class="fw-bold mb-3" style="color: #0F2A4A;">Goods Receipt, Verification & Settlement</h3>
+        <p class="text-muted leading-relaxed mb-3">
+          Upon physical arrival and quality inspection, the receiving department verifies the items. Finance settles the invoice matching the PR and PO records, completing the order cycle.
+        </p>
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> 3-way matching validation
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Goods Receipt Note (GRN)
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Supplier performance rating
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+              <i class="bi bi-check-circle-fill text-success"></i> Full permanent audit archival
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 order-lg-2">
+        <div class="p-4 rounded-4 shadow-sm border border-light" style="background: #F8FAFC;">
+          <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
+            <div class="fw-bold text-navy"><i class="bi bi-check-circle text-success me-2"></i>Requisition & PO Status</div>
+            <span class="badge badge-status badge-closed">Completed & Closed</span>
+          </div>
+          <div class="bg-white p-3 rounded-3 border mb-2">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted">Inspection Status:</span>
+              <span class="text-success fw-bold">100% Accepted</span>
+            </div>
+            <div class="d-flex justify-content-between small">
+              <span class="text-muted">Invoice Reconciliation:</span>
+              <span class="text-success fw-bold">Matched & Paid</span>
+            </div>
+          </div>
+          <div class="p-2 small text-muted">
+            <i class="bi bi-shield-lock-fill text-primary me-1"></i> Permanently indexed in ProcureSphere audit log.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ ROLE MATRIX ══════════════════════ -->
+<section class="py-5" style="background: #F8FAFC;">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+        Role-Based Architecture
+      </span>
+      <h2 class="fw-bold mb-3" style="color: #0F2A4A;">Tailored Dashboards for Every Stakeholder</h2>
+      <p class="text-muted">
+        ProcureSphere ensures each participant sees only what is relevant to their job, preventing cognitive overload and enforcing security.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm p-4 rounded-4">
+          <div class="stat-icon teal mb-3"><i class="bi bi-person"></i></div>
+          <h5 class="fw-bold" style="color: #0F2A4A;">Department User</h5>
+          <p class="text-muted small">Submits purchase requests, tracks status in real-time, views approval comments, and confirms goods receipt.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm p-4 rounded-4">
+          <div class="stat-icon orange mb-3"><i class="bi bi-check2-square"></i></div>
+          <h5 class="fw-bold" style="color: #0F2A4A;">Approver</h5>
+          <p class="text-muted small">Dedicated inbox with one-click decisioning, spend threshold oversight, budget comparisons, and reason logging.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm p-4 rounded-4">
+          <div class="stat-icon green mb-3"><i class="bi bi-briefcase"></i></div>
+          <h5 class="fw-bold" style="color: #0F2A4A;">Procurement Officer</h5>
+          <p class="text-muted small">Reviews approved PRs, issues Purchase Orders, manages vendor agreements, monitors delivery timelines, and evaluates suppliers.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm p-4 rounded-4">
+          <div class="stat-icon navy mb-3"><i class="bi bi-truck"></i></div>
+          <h5 class="fw-bold" style="color: #0F2A4A;">Supplier</h5>
+          <p class="text-muted small">Acknowledge purchase orders, update shipping and dispatch statuses, view payment schedules, and manage company profile.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ CTA SECTION ══════════════════════ -->
+<section class="py-5 text-white text-center position-relative" style="background: linear-gradient(135deg, #091d35 0%, #0F2A4A 60%, #153a63 100%);">
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <h2 class="display-6 fw-bold mb-3">Ready to Deploy This Workflow in Your Enterprise?</h2>
+        <p class="text-white-50 fs-5 mb-4">
+          Get started in minutes. No credit card required. Experience frictionless procurement today.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4 py-2 fw-semibold">
+            <i class="bi bi-person-plus me-2"></i> Get Started Free
+          </a>
+          <a href="{{ url_for('public.contact') }}" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
+            <i class="bi bi-headset me-2"></i> Request a Demo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ FOOTER ══════════════════════ -->
+<footer class="public-footer text-white pt-5 pb-4 border-top border-secondary border-opacity-25" style="background-color: #091d35 !important;">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+          <span class="fs-4 fw-bold text-white">ProcureSphere</span>
+        </div>
+        <p class="text-white-50 small mb-3">
+          Next-generation Enterprise Procurement Management System. Streamlining purchase requisitions, multi-level approvals, vendor collaboration, and purchase order lifecycles with enterprise-grade transparency.
+        </p>
+        <div class="d-flex gap-3">
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="GitHub"><i class="bi bi-github"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Product</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.features') }}" class="text-white-50 text-decoration-none hover-teal">Features</a></li>
+          <li><a href="{{ url_for('public.how_it_works') }}" class="text-white-50 text-decoration-none hover-teal">How It Works</a></li>
+          <li><a href="{{ url_for('public.faq') }}" class="text-white-50 text-decoration-none hover-teal">FAQ</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Supplier Portal</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Company</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">About Us</a></li>
+          <li><a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Contact Us</a></li>
+          <li><a href="{{ url_for('auth.login') }}" class="text-white-50 text-decoration-none hover-teal">Employee Login</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Enterprise Security</h6>
+        <p class="text-white-50 small mb-3">
+          Compliant with modern procurement governance, multi-tier RBAC, 256-bit encryption, and immutable audit logs.
+        </p>
+        <div class="d-flex align-items-center gap-2 p-2 rounded bg-white bg-opacity-10 border border-white border-opacity-10">
+          <i class="bi bi-shield-check text-info fs-4 ms-1"></i>
+          <span class="small text-white-50">Enterprise Ready &bull; 99.9% SLA Uptime</span>
+        </div>
+      </div>
+    </div>
+    <hr class="border-secondary border-opacity-25 my-4"/>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-white-50 gap-2">
+      <div>&copy; ProcureSphere. All rights reserved. Enterprise Procurement Platform.</div>
+      <div class="d-flex gap-3">
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Privacy Policy</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Terms of Service</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Security</a>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

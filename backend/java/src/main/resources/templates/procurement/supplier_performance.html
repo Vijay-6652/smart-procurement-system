@@ -1,0 +1,135 @@
+{% extends 'base' %}
+{% block title %}Supplier Performance — ProcureSphere{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Supplier Performance</h4>
+</div>
+
+<!-- Summary Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3">
+      <div class="display-6 text-primary fw-bold">{{ suppliers|length }}</div>
+      <div class="text-muted small">Active Suppliers</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3">
+      {% set rated = suppliers | selectattr('overall_score', '>', 0) | list %}
+      <div class="display-6 text-success fw-bold">{{ rated|length }}</div>
+      <div class="text-muted small">Rated Suppliers</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3">
+      {% if rated %}
+      <div class="display-6 text-warning fw-bold">{{ '%.1f'|format(rated|map(attribute='overall_score')|sum / rated|length) }}</div>
+      {% else %}<div class="display-6 text-warning fw-bold">—</div>{% endif %}
+      <div class="text-muted small">Avg. Score (out of 5)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3">
+      {% set top = suppliers | selectattr('overall_score', '>=', 4) | list %}
+      <div class="display-6 text-info fw-bold">{{ top|length }}</div>
+      <div class="text-muted small">Top Performers (≥4.0)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Search -->
+<div class="mb-3">
+  <input type="text" class="form-control" id="searchInput" placeholder="Search supplier name or category..."
+         onkeyup="filterTable()">
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" id="suppTable">
+        <thead class="table-dark">
+          <tr>
+            <th>Company</th>
+            <th>Category</th>
+            <th class="text-center">Overall Score</th>
+            <th>Delivery</th>
+            <th>Quality</th>
+            <th>Price</th>
+            <th class="text-center">POs</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% macro stars(score) %}
+            {% for i in range(5) %}
+              {% if i < score|int %}<i class="bi bi-star-fill text-warning"></i>
+              {% elseif i < score %}<i class="bi bi-star-half text-warning"></i>
+              {% else %}<i class="bi bi-star text-muted"></i>{% endif %}
+            {% endfor %}
+            <small class="ms-1 text-muted">({{ '%.1f'|format(score) }})</small>
+          {% endmacro %}
+
+          {% for s in suppliers %}
+          <tr>
+            <td>
+              <strong>{{ s.company_name }}</strong>
+              {% if s.gst_id %}<br><small class="text-muted">GST: {{ s.gst_id }}</small>{% endif %}
+            </td>
+            <td>{{(s.category) ? (s.category.name) : ('—')}}</td>
+            <td class="text-center">
+              {% if s.overall_score > 0 %}
+              {{ stars(s.overall_score) }}
+              {% else %}<span class="text-muted small">Not Rated</span>{% endif %}
+            </td>
+            <td>
+              {% if s.avg_delivery_score > 0 %}
+              <div class="progress" style="height:6px;width:80px">
+                <div class="progress-bar bg-success" style="width:{{ s.avg_delivery_score * 20 }}%"></div>
+              </div>
+              <small class="text-muted">{{ s.avg_delivery_score }}/5</small>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if s.avg_quality_score > 0 %}
+              <div class="progress" style="height:6px;width:80px">
+                <div class="progress-bar bg-info" style="width:{{ s.avg_quality_score * 20 }}%"></div>
+              </div>
+              <small class="text-muted">{{ s.avg_quality_score }}/5</small>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if s.avg_price_score > 0 %}
+              <div class="progress" style="height:6px;width:80px">
+                <div class="progress-bar bg-primary" style="width:{{ s.avg_price_score * 20 }}%"></div>
+              </div>
+              <small class="text-muted">{{ s.avg_price_score }}/5</small>
+              {% else %}—{% endif %}
+            </td>
+            <td class="text-center">{{ (s.purchase_orders != null) ? s.purchase_orders.size() : 0 }}</td>
+            <td>
+              <a href="{{ url_for('admin.supplier_detail', supplier_id=s.id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-5">
+            <i class="bi bi-people fs-1 d-block mb-2"></i>No active suppliers found.
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('#suppTable tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,425 @@
+{% extends 'base' %}
+
+{% block title %}Department Dashboard{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0 py-1">
+    <li class="breadcrumb-item"><a href="{{ url_for('department.dashboard') }}" class="text-decoration-none">Department</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h1 class="page-title mb-1">
+        <i class="bi bi-speedometer2 text-primary me-2"></i>Requester Workspace
+      </h1>
+      <p class="page-subtitle mb-0">Track your purchase requisitions, monitor approval workflows, and check department budget.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('department.create_pr') }}" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm">
+        <i class="bi bi-plus-circle fs-6"></i>
+        <span>New Purchase Request</span>
+      </a>
+      <a href="{{ url_for('department.my_requisitions') }}" class="btn btn-navy d-inline-flex align-items-center gap-2 shadow-sm">
+        <i class="bi bi-list-check fs-6"></i>
+        <span>All My Requests</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Status Summary Cards (5 columns) -->
+  <div class="row g-3 mb-4">
+    <!-- Draft -->
+    <div class="col-6 col-md-4 col-xl">
+      <a href="{{ url_for('department.my_requisitions', status='Draft') }}" class="stat-card border-0 text-decoration-none">
+        <div class="stat-icon navy">
+          <i class="bi bi-pencil-square"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-dark">{{ status_counts.get('Draft', 0) }}</div>
+          <div class="stat-label fw-semibold">Drafts</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-file-earmark"></i>
+            <span>Not submitted</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Pending -->
+    <div class="col-6 col-md-4 col-xl">
+      <a href="{{ url_for('department.my_requisitions', status='Pending') }}" class="stat-card border-0 text-decoration-none">
+        <div class="stat-icon orange">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-warning">{{ status_counts.get('Pending', 0) }}</div>
+          <div class="stat-label fw-semibold">Pending Approval</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-arrow-repeat text-warning"></i>
+            <span>In review chain</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Approved -->
+    <div class="col-6 col-md-4 col-xl">
+      <a href="{{ url_for('department.my_requisitions', status='Approved') }}" class="stat-card border-0 text-decoration-none">
+        <div class="stat-icon green">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-success">{{ status_counts.get('Approved', 0) }}</div>
+          <div class="stat-label fw-semibold">Approved</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-shield-check text-success"></i>
+            <span>Awaiting PO issue</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Ordered -->
+    <div class="col-6 col-md-4 col-xl">
+      <a href="{{ url_for('department.my_requisitions', status='Ordered') }}" class="stat-card border-0 text-decoration-none">
+        <div class="stat-icon teal">
+          <i class="bi bi-bag-check"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-primary">{{ status_counts.get('Ordered', 0) }}</div>
+          <div class="stat-label fw-semibold">Ordered</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-truck text-primary"></i>
+            <span>PO converted</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Rejected -->
+    <div class="col-6 col-md-4 col-xl">
+      <a href="{{ url_for('department.my_requisitions', status='Rejected') }}" class="stat-card border-0 text-decoration-none">
+        <div class="stat-icon red">
+          <i class="bi bi-x-circle"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-danger">{{ status_counts.get('Rejected', 0) }}</div>
+          <div class="stat-label fw-semibold">Rejected</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-exclamation-circle text-danger"></i>
+            <span>Review feedback</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Budget Information & Analytics Row -->
+  <div class="row g-4 mb-4">
+    {% if budget_info %}
+    <!-- Department Budget Progress Card -->
+    <div class="col-12 col-lg-7">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-primary-subtle text-primary">
+              <i class="bi bi-wallet2"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Department Budget Overview</h6>
+              <small class="text-muted">{{(current_user.department) ? (current_user.department.name) : ('Your Department')}} fiscal allocation</small>
+            </div>
+          </div>
+          <span class="badge {% if budget_info.pct > 90 %}bg-danger{% elseif budget_info.pct > 75 %}bg-warning text-dark{% else %}bg-success{% endif %} rounded-pill px-3 py-1">
+            {{ budget_info.pct }}% Utilized
+          </span>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-3 mb-3 text-center text-sm-start">
+            <div class="col-12 col-sm-4">
+              <div class="p-3 rounded bg-light border">
+                <span class="small text-muted d-block mb-1">Allocated Budget</span>
+                <span class="fs-5 fw-bold text-navy">₹{{ format_currency(budget_info.budget) }}</span>
+              </div>
+            </div>
+            <div class="col-12 col-sm-4">
+              <div class="p-3 rounded bg-light border">
+                <span class="small text-muted d-block mb-1">Committed / Used</span>
+                <span class="fs-5 fw-bold text-danger">₹{{ format_currency(budget_info.used) }}</span>
+              </div>
+            </div>
+            <div class="col-12 col-sm-4">
+              <div class="p-3 rounded bg-light border">
+                <span class="small text-muted d-block mb-1">Remaining Balance</span>
+                <span class="fs-5 fw-bold text-success">₹{{ format_currency(budget_info.remaining) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Budget Consumption</span>
+              <span class="fw-semibold">{{ budget_info.pct }}%</span>
+            </div>
+            <div class="progress" style="height: 12px; border-radius: 6px;">
+              <div class="progress-bar {% if budget_info.pct > 90 %}bg-danger{% elseif budget_info.pct > 75 %}bg-warning{% else %}bg-success{% endif %} progress-bar-striped progress-bar-animated"
+                   role="progressbar"
+                   style="width: {{(budget_info.pct <= 100) ? (budget_info.pct) : (100)}}%"
+                   aria-valuenow="{{ budget_info.pct }}" aria-valuemin="0" aria-valuemax="100">
+              </div>
+            </div>
+          </div>
+          <div class="small text-muted mt-2 d-flex align-items-center gap-1">
+            <i class="bi bi-info-circle text-primary"></i>
+            <span>Budget automatically reflects purchase orders generated against your department requisitions.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Request Status Distribution Doughnut Chart -->
+    <div class="col-12 {% if budget_info %}col-lg-5{% else %}col-lg-6 mx-auto{% endif %}">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-info-subtle text-info">
+              <i class="bi bi-pie-chart"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Requisition Pipeline</h6>
+              <small class="text-muted">Status distribution of all your PRs</small>
+            </div>
+          </div>
+        </div>
+        <div class="card-body d-flex flex-column justify-content-center align-items-center p-4">
+          <div style="position: relative; height: 180px; width: 100%;">
+            <canvas id="prStatusChart"></canvas>
+          </div>
+          <div class="d-flex flex-wrap justify-content-center gap-3 mt-3 pt-2 border-top w-100 small text-muted">
+            <span><i class="bi bi-circle-fill text-secondary me-1"></i>Draft</span>
+            <span><i class="bi bi-circle-fill text-warning me-1"></i>Pending</span>
+            <span><i class="bi bi-circle-fill text-success me-1"></i>Approved</span>
+            <span><i class="bi bi-circle-fill text-primary me-1"></i>Ordered</span>
+            <span><i class="bi bi-circle-fill text-danger me-1"></i>Rejected</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Purchase Requests Table -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <span class="p-2 rounded bg-navy text-white" style="background-color: #0F2A4A;">
+          <i class="bi bi-clock-history"></i>
+        </span>
+        <div>
+          <h6 class="mb-0 fw-bold text-dark">Recent Purchase Requests</h6>
+          <small class="text-muted">Latest 10 requisitions submitted or drafted</small>
+        </div>
+      </div>
+      <a href="{{ url_for('department.my_requisitions') }}" class="btn btn-sm btn-light border text-navy">
+        View All Requisitions <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="card-body p-0">
+      {% if my_prs %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col" class="ps-4">PR Number</th>
+              <th scope="col">Date Created</th>
+              <th scope="col">Items</th>
+              <th scope="col" class="text-center">Urgency</th>
+              <th scope="col" class="text-center">Status</th>
+              <th scope="col" class="text-end">Total Amount</th>
+              <th scope="col" class="text-center pe-4">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pr in my_prs %}
+            <tr>
+              <td class="ps-4">
+                <a href="{{ url_for('department.pr_detail', pr_id=pr.id) }}" class="fw-bold text-decoration-none text-primary">
+                  {{ pr.pr_number }}
+                </a>
+                {% if pr.required_by %}
+                <div class="small text-muted">Need by: {{ strftime(pr.required_by, '%d %b %Y') }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <span class="small text-dark">{{(pr.created_at) ? (strftime(pr.created_at, '%d %b %Y')) : ('—')}}</span>
+                <div class="small text-muted">{{(pr.created_at) ? (strftime(pr.created_at, '%H:%M')) : ('')}}</div>
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border rounded-pill px-2 py-1">
+                  <i class="bi bi-box me-1"></i>{{ pr.items|length }} item{{(pr.items|length != 1) ? ('s') : ('')}}
+                </span>
+              </td>
+              <td class="text-center">
+                {% if pr.urgency == 'Critical' %}
+                <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 fw-semibold">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i>Critical
+                </span>
+                {% elseif pr.urgency == 'High' %}
+                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-1 fw-semibold">
+                  <i class="bi bi-arrow-up-circle-fill me-1"></i>High
+                </span>
+                {% elseif pr.urgency == 'Low' %}
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1 fw-normal">
+                  Low
+                </span>
+                {% else %}
+                <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-1 fw-normal">
+                  Normal
+                </span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if pr.status == 'Draft' %}
+                <span class="badge-status badge-draft"><i class="bi bi-pencil"></i> Draft</span>
+                {% elseif pr.status == 'Pending' %}
+                <span class="badge-status badge-pending"><i class="bi bi-hourglass-split"></i> Pending (L{{ pr.current_approval_level }})</span>
+                {% elseif pr.status == 'Approved' %}
+                <span class="badge-status badge-approved"><i class="bi bi-check2-circle"></i> Approved</span>
+                {% elseif pr.status == 'Rejected' %}
+                <span class="badge-status badge-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
+                {% elseif pr.status == 'Ordered' %}
+                <span class="badge-status badge-ordered"><i class="bi bi-bag-check"></i> Ordered</span>
+                {% elseif pr.status == 'Cancelled' %}
+                <span class="badge-status badge-cancelled"><i class="bi bi-slash-circle"></i> Cancelled</span>
+                {% else %}
+                <span class="badge bg-light text-dark">{{ pr.status }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <span class="fw-bold text-navy">₹{{ format_currency(pr.total_amount) }}</span>
+              </td>
+              <td class="text-center pe-4">
+                <div class="btn-group btn-group-sm">
+                  <a href="{{ url_for('department.pr_detail', pr_id=pr.id) }}" class="btn btn-light border text-primary" title="View Requisition">
+                    <i class="bi bi-eye me-1"></i>View
+                  </a>
+                  {% if pr.status == 'Draft' %}
+                  <a href="{{ url_for('department.edit_pr', pr_id=pr.id) }}" class="btn btn-light border text-secondary" title="Edit Draft">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state p-5">
+        <i class="bi bi-file-earmark-plus display-4 text-muted"></i>
+        <h5 class="mt-3">No Purchase Requests Yet</h5>
+        <p class="text-muted">You haven't submitted any purchase requisitions. Create your first request now.</p>
+        <a href="{{ url_for('department.create_pr') }}" class="btn btn-primary mt-2">
+          <i class="bi bi-plus-circle me-1"></i> Create First Request
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const counts = {
+      'Draft': {{ status_counts.get('Draft', 0) }},
+      'Pending': {{ status_counts.get('Pending', 0) }},
+      'Approved': {{ status_counts.get('Approved', 0) }},
+      'Ordered': {{ status_counts.get('Ordered', 0) }},
+      'Rejected': {{ status_counts.get('Rejected', 0) }}
+    };
+
+    const totalPrs = Object.values(counts).reduce((a, b) => a + b, 0);
+
+    const canvas = document.getElementById('prStatusChart');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (totalPrs === 0) {
+        // Draw empty indicator
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['No Data'],
+            datasets: [{
+              data: [1],
+              backgroundColor: ['#E2E8F0'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { enabled: false }
+            },
+            cutout: '72%'
+          }
+        });
+      } else {
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Draft', 'Pending Approval', 'Approved', 'Ordered', 'Rejected'],
+            datasets: [{
+              data: [
+                counts['Draft'],
+                counts['Pending'],
+                counts['Approved'],
+                counts['Ordered'],
+                counts['Rejected']
+              ],
+              backgroundColor: [
+                '#94A3B8', // Draft
+                '#F57C00', // Pending
+                '#2E7D32', // Approved
+                '#1E88E5', // Ordered
+                '#C62828'  // Rejected
+              ],
+              borderWidth: 2,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return ` ${context.label}: ${context.raw} requests`;
+                  }
+                }
+              }
+            },
+            cutout: '72%'
+          }
+        });
+      }
+    }
+  });
+</script>
+{% endblock %}

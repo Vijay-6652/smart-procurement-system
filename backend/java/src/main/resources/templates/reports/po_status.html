@@ -1,0 +1,327 @@
+{% extends 'base' %}
+
+{% block title %}Purchase Order Status Report | ProcureSphere{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('reports.index') }}" class="text-decoration-none">Reports</a></li>
+    <li class="breadcrumb-item active text-muted" aria-current="page">PO Status</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="po-status-page animate-in">
+  <!-- Top Navigation & Actions -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 page-header mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <a href="{{ url_for('reports.index') }}" class="btn btn-sm btn-outline-secondary rounded-circle" title="Back to Reports">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <h1 class="page-title mb-0">Purchase Order Status &amp; Fulfillment</h1>
+      </div>
+      <p class="page-subtitle">Lifecycle tracking of all issued purchase orders from transmission to receipt, billing, and contract closure.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-light text-navy border px-3 py-2 rounded-pill">
+        <i class="bi bi-layers text-primary me-1"></i> Active Filter: <strong>{{(status_filter) ? (status_filter) : ('All Statuses')}}</strong>
+      </span>
+    </div>
+  </div>
+
+  <!-- Status Filter Buttons Bar -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="small fw-bold text-navy text-uppercase tracking-wider">
+          <i class="bi bi-funnel-fill text-primary me-1"></i> Filter by Lifecycle State:
+        </span>
+        <span class="small text-muted">Showing {{ pos|length }} purchase orders</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2 status-filter-buttons">
+        <!-- ALL -->
+        {% set total_all = status_counts.values() | sum %}
+        <a href="{{ url_for('reports.po_status') }}"
+           class="btn btn-sm rounded-pill d-flex align-items-center gap-2 {{(not status_filter) ? ('btn-navy shadow-sm') : ('btn-outline-secondary')}}">
+          <span>All Orders</span>
+          <span class="badge {{(not status_filter) ? ('bg-white text-navy') : ('bg-secondary-subtle text-secondary')}} rounded-pill">
+            {{ total_all }}
+          </span>
+        </a>
+
+        <!-- CREATED -->
+        {% set c_created = status_counts.get('Created', 0) %}
+        <a href="{{ url_for('reports.po_status', status='Created') }}"
+           class="btn btn-sm rounded-pill d-flex align-items-center gap-2 {{(status_filter == 'Created') ? ('btn-primary shadow-sm') : ('btn-outline-secondary')}}">
+          <span>Created</span>
+          <span class="badge {{(status_filter == 'Created') ? ('bg-white text-primary') : ('bg-secondary-subtle text-secondary')}} rounded-pill">
+            {{ c_created }}
+          </span>
+        </a>
+
+        <!-- SENT -->
+        {% set c_sent = status_counts.get('Sent to Supplier', 0) %}
+        <a href="{{ url_for('reports.po_status', status='Sent to Supplier') }}"
+           class="btn btn-sm rounded-pill d-flex align-items-center gap-2 {{(status_filter == 'Sent to Supplier') ? ('btn-primary shadow-sm') : ('btn-outline-secondary')}}">
+          <span>Sent to Supplier</span>
+          <span class="badge {{(status_filter == 'Sent to Supplier') ? ('bg-white text-primary') : ('bg-secondary-subtle text-secondary')}} rounded-pill">
+            {{ c_sent }}
+          </span>
+        </a>
+
+        <!-- ACKNOWLEDGED -->
+        {% set c_ack = status_counts.get('Acknowledged', 0) %}
+        <a href="{{ url_for('reports.po_status', status='Acknowledged') }}"
+           class="btn btn-sm rounded-pill d-flex align-items-center gap-2 {{(status_filter == 'Acknowledged') ? ('btn-primary shadow-sm') : ('btn-outline-secondary')}}">
+          <span>Acknowledged</span>
+          <span class="badge {{(status_filter == 'Acknowledged') ? ('bg-white text-primary') : ('bg-secondary-subtle text-secondary')}} rounded-pill">
+            {{ c_ack }}
+          </span>
+        </a>
+
+        <!-- PARTIAL -->
+        {% set c_partial = status_counts.get('Partially Delivered', 0) %}
+        <a href="{{ url_for('reports.po_status', status='Partially Delivered') }}"
+           class="btn btn-sm rounded-pill d-flex align-items-center gap-2 {{(status_filter == 'Partially Delivered') ? ('btn-primary shadow-sm') : ('btn-outline-secondary')}}">
+          <span>Partially Delivered</span>
+          <span class="badge {{(status_filter == 'Partially Delivered') ? ('bg-white text-primary') : ('bg-secondary-subtle text-secondary')}} rounded-pill">
+            {{ c_partial }}
+          </span>
+        </a>
+
+        <!-- DELIVERED -->
+        {% set c_delivered = status_counts.get('Delivered', 0) %}
+        <a href="{{ url_for('reports.po_status', status='Delivered') }}"
+           class="btn btn-sm rounded-pill d-flex align-items-center gap-2 {{(status_filter == 'Delivered') ? ('btn-primary shadow-sm') : ('btn-outline-secondary')}}">
+          <span>Delivered</span>
+          <span class="badge {{(status_filter == 'Delivered') ? ('bg-white text-primary') : ('bg-secondary-subtle text-secondary')}} rounded-pill">
+            {{ c_delivered }}
+          </span>
+        </a>
+
+        <!-- INVOICED -->
+        {% set c_invoiced = status_counts.get('Invoiced', 0) %}
+        <a href="{{ url_for('reports.po_status', status='Invoiced') }}"
+           class="btn btn-sm rounded-pill d-flex align-items-center gap-2 {{(status_filter == 'Invoiced') ? ('btn-primary shadow-sm') : ('btn-outline-secondary')}}">
+          <span>Invoiced</span>
+          <span class="badge {{(status_filter == 'Invoiced') ? ('bg-white text-primary') : ('bg-secondary-subtle text-secondary')}} rounded-pill">
+            {{ c_invoiced }}
+          </span>
+        </a>
+
+        <!-- CLOSED -->
+        {% set c_closed = status_counts.get('Closed', 0) %}
+        <a href="{{ url_for('reports.po_status', status='Closed') }}"
+           class="btn btn-sm rounded-pill d-flex align-items-center gap-2 {{(status_filter == 'Closed') ? ('btn-primary shadow-sm') : ('btn-outline-secondary')}}">
+          <span>Closed</span>
+          <span class="badge {{(status_filter == 'Closed') ? ('bg-white text-primary') : ('bg-secondary-subtle text-secondary')}} rounded-pill">
+            {{ c_closed }}
+          </span>
+        </a>
+
+        <!-- CANCELLED -->
+        {% set c_cancelled = status_counts.get('Cancelled', 0) %}
+        <a href="{{ url_for('reports.po_status', status='Cancelled') }}"
+           class="btn btn-sm rounded-pill d-flex align-items-center gap-2 {{(status_filter == 'Cancelled') ? ('btn-danger shadow-sm') : ('btn-outline-danger')}}">
+          <span>Cancelled</span>
+          <span class="badge {{(status_filter == 'Cancelled') ? ('bg-white text-danger') : ('bg-danger-subtle text-danger')}} rounded-pill">
+            {{ c_cancelled }}
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PO Table Card with Quick Search -->
+  <div class="card border-0 shadow-sm table-card">
+    <div class="table-card-header d-flex flex-wrap align-items-center justify-content-between gap-3 p-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="p-2 rounded bg-light text-navy">
+          <i class="bi bi-file-earmark-text text-primary"></i>
+        </span>
+        <h6 class="mb-0 fw-bold text-navy">Purchase Orders List</h6>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <div class="input-group input-group-sm" style="max-width: 280px;">
+          <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" id="poSearch" class="form-control border-start-0" placeholder="Search PO or supplier..."/>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="poTable">
+        <thead>
+          <tr>
+            <th scope="col" class="ps-3">PO Number</th>
+            <th scope="col">Supplier</th>
+            <th scope="col">Requisition</th>
+            <th scope="col">Status</th>
+            <th scope="col">Created Date</th>
+            <th scope="col">Target Delivery</th>
+            <th scope="col" class="text-end pe-3">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if pos is not empty %}
+            {% for po in pos %}
+            <tr>
+              <!-- PO Number -->
+              <td class="ps-3">
+                <span class="fw-bold text-navy font-monospace po-number">{{ po.po_number }}</span>
+              </td>
+
+              <!-- Supplier -->
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="vendor-avatar">
+                    {{(po.supplier) ? (po.supplier.company_name.upper()) : ('NA')}}
+                  </div>
+                  <div>
+                    <div class="fw-medium text-dark vendor-name">{{(po.supplier) ? (po.supplier.company_name) : ('N/A')}}</div>
+                    <small class="text-muted">{{(po.supplier) ? (po.supplier.email) : ('')}}</small>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Requisition Reference -->
+              <td>
+                {% if po.requisition %}
+                  <span class="badge bg-light text-navy border font-monospace">
+                    {{ po.requisition.pr_number }}
+                  </span>
+                {% else %}
+                  <span class="text-muted small">Direct PO</span>
+                {% endif %}
+              </td>
+
+              <!-- Status Badge -->
+              <td>
+                {% if po.status == 'Created' %}
+                  <span class="badge-status badge-draft"><i class="bi bi-file-earmark"></i> Created</span>
+                {% elseif po.status == 'Sent to Supplier' %}
+                  <span class="badge-status badge-pending"><i class="bi bi-send"></i> Sent to Supplier</span>
+                {% elseif po.status == 'Acknowledged' %}
+                  <span class="badge-status badge-ordered"><i class="bi bi-check2"></i> Acknowledged</span>
+                {% elseif po.status == 'Partially Delivered' %}
+                  <span class="badge-status badge-pending-val"><i class="bi bi-truck"></i> Partially Delivered</span>
+                {% elseif po.status == 'Delivered' %}
+                  <span class="badge-status badge-approved"><i class="bi bi-check2-all"></i> Delivered</span>
+                {% elseif po.status == 'Invoiced' %}
+                  <span class="badge-status badge-ordered"><i class="bi bi-receipt"></i> Invoiced</span>
+                {% elseif po.status == 'Closed' %}
+                  <span class="badge-status badge-closed"><i class="bi bi-lock"></i> Closed</span>
+                {% elseif po.status == 'Cancelled' %}
+                  <span class="badge-status badge-rejected"><i class="bi bi-x-circle"></i> Cancelled</span>
+                {% else %}
+                  <span class="badge-status badge-draft">{{ po.status }}</span>
+                {% endif %}
+              </td>
+
+              <!-- Created Date -->
+              <td class="text-muted small">
+                {{(po.created_at) ? (strftime(po.created_at, '%d %b %Y')) : ('-')}}
+              </td>
+
+              <!-- Target Delivery Date -->
+              <td>
+                {% if po.delivery_date %}
+                  <div class="small fw-medium text-dark">
+                    <i class="bi bi-calendar3 me-1 text-primary"></i>
+                    {{ strftime(po.delivery_date, '%d %b %Y') }}
+                  </div>
+                {% else %}
+                  <span class="text-muted small">Not set</span>
+                {% endif %}
+              </td>
+
+              <!-- Total Amount -->
+              <td class="text-end pe-3">
+                <span class="fw-bold text-navy">₹{{ format_currency(po.total_amount or 0) }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center py-5">
+                <div class="empty-state">
+                  <i class="bi bi-folder2-open text-muted fs-1 mb-2"></i>
+                  <h6>No purchase orders match this filter</h6>
+                  <p class="small text-muted mb-3">There are currently no orders under the "{{ status_filter }}" category.</p>
+                  <a href="{{ url_for('reports.po_status') }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Show All Purchase Orders
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+        {% if pos is not empty %}
+        <tfoot>
+          <tr class="table-light fw-bold">
+            <td colspan="6" class="ps-3 text-end text-navy">Aggregate Value for Selected Status:</td>
+            <td class="text-end pe-3 text-primary fs-6">₹{{ format_currency(pos | sum(attribute='total_amount')) }}</td>
+          </tr>
+        </tfoot>
+        {% endif %}
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.vendor-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(30, 136, 229, 0.12);
+  color: #1E88E5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.tracking-wider {
+  letter-spacing: 0.05em;
+}
+.text-navy {
+  color: #0F2A4A;
+}
+.status-filter-buttons .btn {
+  font-size: 0.8rem;
+  padding: 6px 14px;
+  transition: all var(--transition);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('poSearch');
+  const table = document.getElementById('poTable');
+  if (searchInput && table) {
+    searchInput.addEventListener('input', function() {
+      const term = this.value.toLowerCase().trim();
+      const rows = table.querySelectorAll('tbody tr');
+      rows.forEach(row => {
+        const poNumEl = row.querySelector('.po-number');
+        const vendorEl = row.querySelector('.vendor-name');
+        if (!poNumEl) return;
+        const poText = poNumEl.textContent.toLowerCase();
+        const vendorText = vendorEl ? vendorEl.textContent.toLowerCase() : '';
+        if (poText.includes(term) || vendorText.includes(term)) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    });
+  }
+});
+</script>
+{% endblock %}

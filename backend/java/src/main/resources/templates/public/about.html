@@ -1,0 +1,335 @@
+{% extends 'base' %}
+
+{% block title %}About Us{% endblock %}
+{% block meta_desc %}Learn about ProcureSphere's mission, values, and leadership team delivering next-generation procurement software.{% endblock %}
+
+{% block public_content %}
+<!-- ══════════════════════════════════════════ PUBLIC NAVBAR ══════════════════════ -->
+<nav class="navbar navbar-expand-lg public-nav sticky-top">
+  <div class="container">
+    <a class="public-brand d-flex align-items-center gap-2" href="{{ url_for('public.home') }}">
+      <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+      <span class="public-brand-text">ProcureSphere</span>
+    </a>
+    <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavCollapse" aria-controls="publicNavCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-2"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="publicNavCollapse">
+      <div class="public-nav-links ms-auto me-lg-4">
+        <a href="{{ url_for('public.home') }}" class="{% if request.endpoint == 'public.home' %}active text-white bg-white bg-opacity-10{% endif %}">Home</a>
+        <a href="{{ url_for('public.about') }}" class="{% if request.endpoint == 'public.about' %}active text-white bg-white bg-opacity-10{% endif %}">About</a>
+        <a href="{{ url_for('public.how_it_works') }}" class="{% if request.endpoint == 'public.how_it_works' %}active text-white bg-white bg-opacity-10{% endif %}">How it Works</a>
+        <a href="{{ url_for('public.features') }}" class="{% if request.endpoint == 'public.features' %}active text-white bg-white bg-opacity-10{% endif %}">Features</a>
+        <a href="{{ url_for('public.faq') }}" class="{% if request.endpoint == 'public.faq' %}active text-white bg-white bg-opacity-10{% endif %}">FAQ</a>
+        <a href="{{ url_for('public.contact') }}" class="{% if request.endpoint == 'public.contact' %}active text-white bg-white bg-opacity-10{% endif %}">Contact</a>
+      </div>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3 fw-semibold">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm px-3 fw-semibold">Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════ HERO SECTION ══════════════════════ -->
+<header class="py-5 text-white position-relative" style="background: linear-gradient(135deg, var(--navy) 0%, #1565C0 70%, #0D47A1 100%);">
+  <div class="container py-4 text-center">
+    <span class="hero-badge animate-in mb-3">
+      <i class="bi bi-building me-1"></i> About ProcureSphere
+    </span>
+    <h1 class="display-5 fw-bold mb-3 animate-in animate-delay-1">
+      Empowering Modern Enterprise Procurement
+    </h1>
+    <p class="fs-5 text-white-50 max-w-700 mx-auto animate-in animate-delay-2">
+      We built ProcureSphere to replace chaotic spreadsheets and manual email approvals with a transparent, role-governed digital procurement operating system.
+    </p>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════ MISSION & VISION ══════════════════════ -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">Our Mission</span>
+        <h2 class="fw-bold mb-3" style="color: #0F2A4A;">Transforming Purchasing from a Cost Center to a Strategic Advantage</h2>
+        <p class="text-muted leading-relaxed">
+          In large and growing organizations, purchasing inefficiencies lead to maverick spend, missed delivery schedules, and compliance vulnerabilities.
+        </p>
+        <p class="text-muted leading-relaxed">
+          ProcureSphere unifies every stakeholder—from department requesters and executive approvers to procurement officers and external vendors—into an auditable, high-velocity workflow. Our mission is to automate the mundane and provide unparalleled real-time transparency into every dollar committed.
+        </p>
+        <div class="row g-3 pt-2">
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <div class="fw-bold fs-4 text-primary">70%</div>
+              <div class="small text-muted">Faster PR-to-PO turnaround</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <div class="fw-bold fs-4 text-success">100%</div>
+              <div class="small text-muted">Audit trail completeness</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-lg p-4 p-md-5 rounded-4" style="background: linear-gradient(135deg, #0F2A4A 0%, #153a63 100%); color: #fff;">
+          <h4 class="fw-bold text-white mb-3"><i class="bi bi-compass text-info me-2"></i> Our Vision</h4>
+          <p class="text-white-50 mb-4">
+            To be the world’s most intuitive, reliable, and secure enterprise procurement engine—connecting millions of commercial transactions with instant trust, intelligent automation, and frictionless supplier collaboration.
+          </p>
+          <hr class="border-white border-opacity-10 my-4"/>
+          <div class="d-flex align-items-center gap-3">
+            <div class="brand-icon" style="width: 44px; height: 44px; font-size: 1.4rem;">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div>
+              <div class="fw-bold text-white">Enterprise Governance by Default</div>
+              <div class="small text-white-50">Zero compromises on security, segregation of duties, and audit compliance.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ CORE VALUES ══════════════════════ -->
+<section class="py-5" style="background: #F8FAFC;">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+        Guiding Principles
+      </span>
+      <h2 class="fw-bold mb-3" style="color: #0F2A4A;">Values That Power ProcureSphere</h2>
+      <p class="text-muted">
+        Every architecture decision, workflow feature, and interface update is grounded in four foundational pillars.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-4 rounded-4 transition-hover text-center">
+          <div class="stat-icon teal mx-auto mb-3">
+            <i class="bi bi-shield-lock"></i>
+          </div>
+          <h5 class="fw-bold mb-2" style="color: #0F2A4A;">Integrity & Compliance</h5>
+          <p class="text-muted small mb-0">
+            Every dollar requisitioned is governed by verifiable approval policies, immutable event trails, and strict role segregation.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-4 rounded-4 transition-hover text-center">
+          <div class="stat-icon green mx-auto mb-3">
+            <i class="bi bi-lightning-charge"></i>
+          </div>
+          <h5 class="fw-bold mb-2" style="color: #0F2A4A;">Velocity & Simplicity</h5>
+          <p class="text-muted small mb-0">
+            Enterprise software should not be sluggish. We prioritize lightning-fast interfaces, intuitive navigation, and zero unnecessary clicks.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-4 rounded-4 transition-hover text-center">
+          <div class="stat-icon orange mx-auto mb-3">
+            <i class="bi bi-people"></i>
+          </div>
+          <h5 class="fw-bold mb-2" style="color: #0F2A4A;">Supplier Partnership</h5>
+          <p class="text-muted small mb-0">
+            Suppliers are partners, not adversaries. Our dedicated portal ensures clear PO terms, transparent milestone updates, and rapid reconciliation.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-4 rounded-4 transition-hover text-center">
+          <div class="stat-icon purple mx-auto mb-3">
+            <i class="bi bi-cpu"></i>
+          </div>
+          <h5 class="fw-bold mb-2" style="color: #0F2A4A;">Modern Extensibility</h5>
+          <p class="text-muted small mb-0">
+            A modular RESTful core enables rapid integration with corporate ERPs, accounting ledger books, and custom internal portals.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ LEADERSHIP TEAM ══════════════════════ -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+        Leadership Team
+      </span>
+      <h2 class="fw-bold mb-3" style="color: #0F2A4A;">Meet the Minds Behind ProcureSphere</h2>
+      <p class="text-muted">
+        Combining deep enterprise procurement pedigree with modern software engineering craft.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Member 1 -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card border-0 shadow-sm text-center p-4 rounded-4 transition-hover h-100">
+          <div class="user-avatar mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.8rem; background: linear-gradient(135deg, #0F2A4A, #1E88E5);">
+            VM
+          </div>
+          <h5 class="fw-bold mb-1" style="color: #0F2A4A;">Vikram Malhotra</h5>
+          <div class="text-primary small fw-semibold mb-3">Chief Executive Officer</div>
+          <p class="text-muted small mb-3">
+            Former VP of Supply Chain at multinational manufacturing firms. 18+ years optimizing corporate spend pipelines.
+          </p>
+          <div class="mt-auto d-flex justify-content-center gap-2 text-muted">
+            <a href="#" class="text-muted hover-teal"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="text-muted hover-teal"><i class="bi bi-twitter-x"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Member 2 -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card border-0 shadow-sm text-center p-4 rounded-4 transition-hover h-100">
+          <div class="user-avatar mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.8rem; background: linear-gradient(135deg, #1E88E5, #42A5F5);">
+            SJ
+          </div>
+          <h5 class="fw-bold mb-1" style="color: #0F2A4A;">Sarah Jenkins</h5>
+          <div class="text-primary small fw-semibold mb-3">VP of Product & Tech</div>
+          <p class="text-muted small mb-3">
+            FinTech and SaaS architecture veteran. Passionate about human-centered design for complex enterprise workflows.
+          </p>
+          <div class="mt-auto d-flex justify-content-center gap-2 text-muted">
+            <a href="#" class="text-muted hover-teal"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="text-muted hover-teal"><i class="bi bi-github"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Member 3 -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card border-0 shadow-sm text-center p-4 rounded-4 transition-hover h-100">
+          <div class="user-avatar mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.8rem; background: linear-gradient(135deg, #2E7D32, #66BB6A);">
+            RP
+          </div>
+          <h5 class="fw-bold mb-1" style="color: #0F2A4A;">Rajesh Patel</h5>
+          <div class="text-primary small fw-semibold mb-3">Head of Solutions</div>
+          <p class="text-muted small mb-3">
+            Ex-Chief Procurement Officer. Expert in multi-tier approval policies, audit readiness, and vendor relations.
+          </p>
+          <div class="mt-auto d-flex justify-content-center gap-2 text-muted">
+            <a href="#" class="text-muted hover-teal"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="text-muted hover-teal"><i class="bi bi-envelope"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Member 4 -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card border-0 shadow-sm text-center p-4 rounded-4 transition-hover h-100">
+          <div class="user-avatar mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.8rem; background: linear-gradient(135deg, #7B1FA2, #AB47BC);">
+            ER
+          </div>
+          <h5 class="fw-bold mb-1" style="color: #0F2A4A;">Elena Rostova</h5>
+          <div class="text-primary small fw-semibold mb-3">VP of Security & Trust</div>
+          <p class="text-muted small mb-3">
+            Information security specialist specializing in RBAC, tokenized enterprise systems, and continuous compliance.
+          </p>
+          <div class="mt-auto d-flex justify-content-center gap-2 text-muted">
+            <a href="#" class="text-muted hover-teal"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="text-muted hover-teal"><i class="bi bi-shield-check"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ CTA SECTION ══════════════════════ -->
+<section class="py-5 text-white text-center position-relative" style="background: linear-gradient(135deg, #091d35 0%, #0F2A4A 60%, #153a63 100%);">
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <h2 class="display-6 fw-bold mb-3">Experience the ProcureSphere Difference</h2>
+        <p class="text-white-50 fs-5 mb-4">
+          Ready to bring clarity and control to your organization’s procurement lifecycle?
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4 py-2 fw-semibold">
+            <i class="bi bi-person-plus me-2"></i> Create an Account
+          </a>
+          <a href="{{ url_for('public.contact') }}" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
+            <i class="bi bi-chat-dots me-2"></i> Speak with Our Team
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ FOOTER ══════════════════════ -->
+<footer class="public-footer text-white pt-5 pb-4 border-top border-secondary border-opacity-25" style="background-color: #091d35 !important;">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+          <span class="fs-4 fw-bold text-white">ProcureSphere</span>
+        </div>
+        <p class="text-white-50 small mb-3">
+          Next-generation Enterprise Procurement Management System. Streamlining purchase requisitions, multi-level approvals, vendor collaboration, and purchase order lifecycles with enterprise-grade transparency.
+        </p>
+        <div class="d-flex gap-3">
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="GitHub"><i class="bi bi-github"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Product</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.features') }}" class="text-white-50 text-decoration-none hover-teal">Features</a></li>
+          <li><a href="{{ url_for('public.how_it_works') }}" class="text-white-50 text-decoration-none hover-teal">How It Works</a></li>
+          <li><a href="{{ url_for('public.faq') }}" class="text-white-50 text-decoration-none hover-teal">FAQ</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Supplier Portal</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Company</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">About Us</a></li>
+          <li><a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Contact Us</a></li>
+          <li><a href="{{ url_for('auth.login') }}" class="text-white-50 text-decoration-none hover-teal">Employee Login</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Enterprise Security</h6>
+        <p class="text-white-50 small mb-3">
+          Compliant with modern procurement governance, multi-tier RBAC, 256-bit encryption, and immutable audit logs.
+        </p>
+        <div class="d-flex align-items-center gap-2 p-2 rounded bg-white bg-opacity-10 border border-white border-opacity-10">
+          <i class="bi bi-shield-check text-info fs-4 ms-1"></i>
+          <span class="small text-white-50">Enterprise Ready &bull; 99.9% SLA Uptime</span>
+        </div>
+      </div>
+    </div>
+    <hr class="border-secondary border-opacity-25 my-4"/>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-white-50 gap-2">
+      <div>&copy; ProcureSphere. All rights reserved. Enterprise Procurement Platform.</div>
+      <div class="d-flex gap-3">
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Privacy Policy</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Terms of Service</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Security</a>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

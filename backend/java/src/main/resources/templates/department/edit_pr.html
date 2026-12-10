@@ -1,0 +1,477 @@
+{% extends 'base' %}
+
+{% block title %}Edit {{ pr.pr_number }}{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0 py-1">
+    <li class="breadcrumb-item"><a href="{{ url_for('department.dashboard') }}" class="text-decoration-none">Department</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('department.my_requisitions') }}" class="text-decoration-none">Requisitions</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('department.pr_detail', pr_id=pr.id) }}" class="text-decoration-none">{{ pr.pr_number }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Edit</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h1 class="page-title mb-0">
+          <i class="bi bi-pencil-square text-primary me-2"></i>Edit Requisition {{ pr.pr_number }}
+        </h1>
+        <span class="badge-status badge-draft"><i class="bi bi-pencil"></i> {{ pr.status }}</span>
+      </div>
+      <p class="page-subtitle mb-0">Modify items, specifications, urgency, or notes before submitting for approval.</p>
+    </div>
+    <div>
+      <a href="{{ url_for('department.pr_detail', pr_id=pr.id) }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+        <i class="bi bi-arrow-left"></i>
+        <span>Cancel & Back</span>
+      </a>
+    </div>
+  </div>
+
+  <form action="{{ url_for('department.edit_pr', pr_id=pr.id) }}" method="POST" id="prForm" class="needs-validation" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- Header / General Information Card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="p-2 rounded bg-primary-subtle text-primary">
+            <i class="bi bi-info-circle"></i>
+          </span>
+          <div>
+            <h6 class="mb-0 fw-bold text-dark">General Requisition Information</h6>
+            <small class="text-muted">Target delivery date, urgency tier, and department justification</small>
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <!-- Urgency -->
+          <div class="col-12 col-md-4">
+            <label for="urgency" class="form-label">Urgency Level <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light text-muted"><i class="bi bi-speedometer"></i></span>
+              <select name="urgency" id="urgency" class="form-select" required>
+                <option value="Low" {% if pr.urgency == 'Low' %}selected{% endif %}>Low — Standard Replenishment</option>
+                <option value="Normal" {% if pr.urgency == 'Normal' %}selected{% endif %}>Normal — Regular Requirement</option>
+                <option value="High" {% if pr.urgency == 'High' %}selected{% endif %}>High — Urgent Operational Need</option>
+                <option value="Critical" {% if pr.urgency == 'Critical' %}selected{% endif %}>Critical — Immediate Attention Required</option>
+              </select>
+            </div>
+            <div class="form-text">Urgency may influence approval escalation.</div>
+          </div>
+
+          <!-- Required By Date -->
+          <div class="col-12 col-md-4">
+            <label for="required_by" class="form-label">Required Delivery By Date</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar3"></i></span>
+              <input type="date" name="required_by" id="required_by" class="form-control"
+                     value="{{(pr.required_by) ? (strftime(pr.required_by, '%Y-%m-%d')) : ('')}}">
+            </div>
+            <div class="form-text">Target date goods or services must be received.</div>
+          </div>
+
+          <!-- Requester Dept Display -->
+          <div class="col-12 col-md-4">
+            <label class="form-label">Department / Charging Center</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light text-muted"><i class="bi bi-diagram-3"></i></span>
+              <input type="text" class="form-control bg-light" value="{{(pr.department) ? (pr.department.name) : ('General')}}" readonly>
+            </div>
+            <div class="form-text">Expense will be attributed to your department budget.</div>
+          </div>
+
+          <!-- Notes / Business Justification -->
+          <div class="col-12">
+            <label for="notes" class="form-label">Business Justification & Purpose</label>
+            <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Provide general rationale for this procurement...">{{ pr.notes or '' }}</textarea>
+            <div class="form-text">Visible to approvers and procurement officers reviewing this request.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Items Section Card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="p-2 rounded bg-navy text-white" style="background-color: #0F2A4A;">
+            <i class="bi bi-list-columns-reverse"></i>
+          </span>
+          <div>
+            <h6 class="mb-0 fw-bold text-dark">Line Items Required</h6>
+            <small class="text-muted">Itemize the goods, materials, or services requested</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" id="addRowBtn">
+          <i class="bi bi-plus-lg"></i>
+          <span>Add Item Row</span>
+        </button>
+      </div>
+
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" id="itemsTable">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 3%;">#</th>
+                <th style="width: 22%;">Item Name <span class="text-danger">*</span></th>
+                <th style="width: 9%;">Qty <span class="text-danger">*</span></th>
+                <th style="width: 10%;">Unit</th>
+                <th style="width: 12%;">Unit Price (₹) <span class="text-danger">*</span></th>
+                <th style="width: 12%;">Subtotal (₹)</th>
+                <th style="width: 14%;">Category</th>
+                <th style="width: 14%;">Preferred Supplier</th>
+                <th style="width: 4%;" class="text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="itemsTableBody">
+              {% if pr.items %}
+                {% for item in pr.items %}
+                <tr class="item-row">
+                  <td class="row-number fw-bold text-muted ps-3">{{ loop.index }}</td>
+                  <td>
+                    <input type="text" name="item_name[]" class="form-control form-control-sm item-name-input"
+                           value="{{ item.item_name }}" placeholder="Item name & description" required>
+                    <input type="text" name="justification[]" class="form-control form-control-sm mt-1 text-muted small"
+                           value="{{ item.justification or '' }}" placeholder="Item spec / justification (optional)">
+                  </td>
+                  <td>
+                    <input type="number" name="quantity[]" class="form-control form-control-sm text-center qty-input"
+                           value="{{ item.quantity }}" min="0.01" step="any" required>
+                  </td>
+                  <td>
+                    <select name="unit[]" class="form-select form-select-sm">
+                      {% for u in ['Units', 'Pcs', 'Box', 'Set', 'Kg', 'Meters', 'Hours', 'Licences', 'Months'] %}
+                      <option value="{{ u }}" {% if item.unit == u %}selected{% endif %}>{{ u }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                  <td>
+                    <div class="input-group input-group-sm">
+                      <span class="input-group-text bg-light">₹</span>
+                      <input type="number" name="unit_price[]" class="form-control form-control-sm text-end price-input"
+                             value="{{ format_currency(item.unit_price) }}" min="0" step="0.01" required>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="fw-bold text-navy subtotal-display text-end pe-2">
+                      ₹{{ format_currency(item.total_price) }}
+                    </div>
+                  </td>
+                  <td>
+                    <select name="category_id[]" class="form-select form-select-sm">
+                      <option value="">-- None --</option>
+                      {% for cat in categories %}
+                      <option value="{{ cat.id }}" {% if item.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                  <td>
+                    <select name="preferred_supplier_id[]" class="form-select form-select-sm">
+                      <option value="">-- None / Any --</option>
+                      {% for supp in suppliers %}
+                      <option value="{{ supp.id }}" {% if item.preferred_supplier_id == supp.id %}selected{% endif %}>{{ supp.company_name }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-link text-danger remove-row-btn p-1" title="Remove row">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <!-- Fallback empty initial row -->
+                <tr class="item-row">
+                  <td class="row-number fw-bold text-muted ps-3">1</td>
+                  <td>
+                    <input type="text" name="item_name[]" class="form-control form-control-sm item-name-input" placeholder="e.g. Dell Monitor 27''" required>
+                    <input type="text" name="justification[]" class="form-control form-control-sm mt-1 text-muted small" placeholder="Item spec / justification (optional)">
+                  </td>
+                  <td>
+                    <input type="number" name="quantity[]" class="form-control form-control-sm text-center qty-input" value="1" min="0.01" step="any" required>
+                  </td>
+                  <td>
+                    <select name="unit[]" class="form-select form-select-sm">
+                      <option value="Units" selected>Units</option>
+                      <option value="Pcs">Pcs</option>
+                      <option value="Box">Box</option>
+                      <option value="Set">Set</option>
+                      <option value="Kg">Kg</option>
+                      <option value="Meters">Meters</option>
+                      <option value="Hours">Hours</option>
+                      <option value="Licences">Licences</option>
+                      <option value="Months">Months</option>
+                    </select>
+                  </td>
+                  <td>
+                    <div class="input-group input-group-sm">
+                      <span class="input-group-text bg-light">₹</span>
+                      <input type="number" name="unit_price[]" class="form-control form-control-sm text-end price-input" value="0.00" min="0" step="0.01" required>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="fw-bold text-navy subtotal-display text-end pe-2">₹0.00</div>
+                  </td>
+                  <td>
+                    <select name="category_id[]" class="form-select form-select-sm">
+                      <option value="">-- None --</option>
+                      {% for cat in categories %}
+                      <option value="{{ cat.id }}">{{ cat.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                  <td>
+                    <select name="preferred_supplier_id[]" class="form-select form-select-sm">
+                      <option value="">-- None / Any --</option>
+                      {% for supp in suppliers %}
+                      <option value="{{ supp.id }}">{{ supp.company_name }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-link text-danger remove-row-btn p-1" title="Remove row">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </td>
+                </tr>
+              {% endif %}
+            </tbody>
+            <tfoot class="table-light border-top-2">
+              <tr>
+                <td colspan="5" class="text-end fw-bold py-3 text-dark">
+                  Grand Estimated Total:
+                </td>
+                <td class="text-end py-3 pe-2">
+                  <span class="fs-5 fw-bold text-primary" id="grandTotalDisplay">₹{{ format_currency(pr.total_amount) }}</span>
+                </td>
+                <td colspan="3" class="text-muted small py-3 ps-3">
+                  <i class="bi bi-calculator me-1"></i>Computed from sum of line subtotals.
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-footer bg-white py-3 border-top d-flex justify-content-between align-items-center">
+        <button type="button" class="btn btn-sm btn-light border text-primary" id="addRowFooterBtn">
+          <i class="bi bi-plus-circle me-1"></i> Add Another Item Row
+        </button>
+        <span class="text-muted small" id="rowCountDisplay">{{ pr.items|length }} item(s) in list</span>
+      </div>
+    </div>
+
+    <!-- Submission Bar & Action Buttons -->
+    <div class="card border-0 shadow-sm mb-5 bg-white">
+      <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon teal d-none d-sm-flex" style="width: 44px; height: 44px; font-size: 1.25rem;">
+            <i class="bi bi-check2-all"></i>
+          </div>
+          <div>
+            <div class="fw-bold text-dark">Save changes or submit?</div>
+            <div class="small text-muted">Saving as draft retains your edits; submitting initiates approval workflow.</div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-end">
+          <a href="{{ url_for('department.pr_detail', pr_id=pr.id) }}" class="btn btn-light border">
+            Cancel
+          </a>
+          <button type="submit" name="action" value="draft" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+            <i class="bi bi-save"></i>
+            <span>Save as Draft</span>
+          </button>
+          <button type="submit" name="action" value="submit" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm">
+            <i class="bi bi-send-fill"></i>
+            <span>Submit for Approval</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Template for Dynamic Rows -->
+<template id="rowTemplate">
+  <tr class="item-row">
+    <td class="row-number fw-bold text-muted ps-3">#</td>
+    <td>
+      <input type="text" name="item_name[]" class="form-control form-control-sm item-name-input" placeholder="Item name & description" required>
+      <input type="text" name="justification[]" class="form-control form-control-sm mt-1 text-muted small" placeholder="Item spec / justification (optional)">
+    </td>
+    <td>
+      <input type="number" name="quantity[]" class="form-control form-control-sm text-center qty-input" value="1" min="0.01" step="any" required>
+    </td>
+    <td>
+      <select name="unit[]" class="form-select form-select-sm">
+        <option value="Units" selected>Units</option>
+        <option value="Pcs">Pcs</option>
+        <option value="Box">Box</option>
+        <option value="Set">Set</option>
+        <option value="Kg">Kg</option>
+        <option value="Meters">Meters</option>
+        <option value="Hours">Hours</option>
+        <option value="Licences">Licences</option>
+        <option value="Months">Months</option>
+      </select>
+    </td>
+    <td>
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-light">₹</span>
+        <input type="number" name="unit_price[]" class="form-control form-control-sm text-end price-input" value="0.00" min="0" step="0.01" required>
+      </div>
+    </td>
+    <td>
+      <div class="fw-bold text-navy subtotal-display text-end pe-2">₹0.00</div>
+    </td>
+    <td>
+      <select name="category_id[]" class="form-select form-select-sm">
+        <option value="">-- None --</option>
+        {% for cat in categories %}
+        <option value="{{ cat.id }}">{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td>
+      <select name="preferred_supplier_id[]" class="form-select form-select-sm">
+        <option value="">-- None / Any --</option>
+        {% for supp in suppliers %}
+        <option value="{{ supp.id }}">{{ supp.company_name }}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td class="text-center">
+      <button type="button" class="btn btn-sm btn-link text-danger remove-row-btn p-1" title="Remove row">
+        <i class="bi bi-trash3"></i>
+      </button>
+    </td>
+  </tr>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const tableBody = document.getElementById('itemsTableBody');
+    const rowTemplate = document.getElementById('rowTemplate');
+    const addRowBtn = document.getElementById('addRowBtn');
+    const addRowFooterBtn = document.getElementById('addRowFooterBtn');
+    const grandTotalDisplay = document.getElementById('grandTotalDisplay');
+    const rowCountDisplay = document.getElementById('rowCountDisplay');
+    const form = document.getElementById('prForm');
+
+    function formatCurrency(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function updateRowNumbersAndTotals() {
+      const rows = tableBody.querySelectorAll('.item-row');
+      let grandTotal = 0;
+
+      rows.forEach((row, index) => {
+        // Update row number
+        const numberCell = row.querySelector('.row-number');
+        if (numberCell) numberCell.textContent = (index + 1);
+
+        // Calculate subtotal
+        const qtyInput = row.querySelector('.qty-input');
+        const priceInput = row.querySelector('.price-input');
+        const subtotalDisplay = row.querySelector('.subtotal-display');
+
+        const qty = parseFloat(qtyInput ? qtyInput.value : 0) || 0;
+        const price = parseFloat(priceInput ? priceInput.value : 0) || 0;
+        const subtotal = qty * price;
+
+        grandTotal += subtotal;
+        if (subtotalDisplay) {
+          subtotalDisplay.textContent = formatCurrency(subtotal);
+        }
+
+        // Toggle remove button disabled state if only 1 row
+        const removeBtn = row.querySelector('.remove-row-btn');
+        if (removeBtn) {
+          removeBtn.disabled = (rows.length === 1);
+          removeBtn.style.opacity = (rows.length === 1) ? '0.3' : '1';
+        }
+      });
+
+      grandTotalDisplay.textContent = formatCurrency(grandTotal);
+      if (rowCountDisplay) {
+        rowCountDisplay.textContent = `${rows.length} item${rows.length !== 1 ? 's' : ''} in list`;
+      }
+    }
+
+    function addRow() {
+      const clone = rowTemplate.content.cloneNode(true);
+      tableBody.appendChild(clone);
+      updateRowNumbersAndTotals();
+
+      const rows = tableBody.querySelectorAll('.item-row');
+      const lastRow = rows[rows.length - 1];
+      const nameInput = lastRow.querySelector('.item-name-input');
+      if (nameInput) nameInput.focus();
+    }
+
+    if (addRowBtn) addRowBtn.addEventListener('click', addRow);
+    if (addRowFooterBtn) addRowFooterBtn.addEventListener('click', addRow);
+
+    tableBody.addEventListener('input', function (e) {
+      if (e.target.classList.contains('qty-input') || e.target.classList.contains('price-input')) {
+        updateRowNumbersAndTotals();
+      }
+    });
+
+    tableBody.addEventListener('click', function (e) {
+      const removeBtn = e.target.closest('.remove-row-btn');
+      if (removeBtn) {
+        const row = removeBtn.closest('.item-row');
+        const rows = tableBody.querySelectorAll('.item-row');
+        if (rows.length > 1 && row) {
+          row.remove();
+          updateRowNumbersAndTotals();
+        }
+      }
+    });
+
+    form.addEventListener('submit', function (e) {
+      const submitter = e.submitter;
+      const action = submitter ? submitter.value : 'draft';
+      const rows = tableBody.querySelectorAll('.item-row');
+
+      if (action === 'submit') {
+        let hasValidItem = false;
+        rows.forEach(r => {
+          const nameInput = r.querySelector('.item-name-input');
+          const qtyInput = r.querySelector('.qty-input');
+          if (nameInput && nameInput.value.trim() && qtyInput && parseFloat(qtyInput.value) > 0) {
+            hasValidItem = true;
+          }
+        });
+
+        if (!hasValidItem) {
+          e.preventDefault();
+          alert('Please enter at least one line item with a valid name and quantity before submitting for approval.');
+          return false;
+        }
+      }
+    });
+
+    // Run initial calculations
+    updateRowNumbersAndTotals();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends 'base' %}
+
+{% block title %}Approval History{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0 py-1">
+    <li class="breadcrumb-item"><a href="{{ url_for('approver.dashboard') }}" class="text-decoration-none">Approvals</a></li>
+    <li class="breadcrumb-item active" aria-current="page">History</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h1 class="page-title mb-1">
+        <i class="bi bi-clock-history text-primary me-2"></i>Approval History & Audit Trail
+      </h1>
+      <p class="page-subtitle mb-0">Record of all purchase requisitions you have approved, rejected, or sent back for revision.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('approver.inbox') }}" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm">
+        <i class="bi bi-inbox fs-6"></i>
+        <span>Pending Inbox</span>
+      </a>
+      <a href="{{ url_for('approver.dashboard') }}" class="btn btn-navy d-inline-flex align-items-center gap-2 shadow-sm">
+        <i class="bi bi-speedometer2 fs-6"></i>
+        <span>Dashboard</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters & Search Card -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <!-- Status Filter Buttons (Client-side / Visual) -->
+        <div class="d-flex flex-wrap gap-1 align-items-center">
+          <span class="small text-muted fw-semibold me-2"><i class="bi bi-funnel me-1"></i>Filter Status:</span>
+          
+          <button type="button" class="btn btn-sm btn-navy rounded-pill px-3 filter-btn active" data-filter="all">
+            All ({{ approvals|length }})
+          </button>
+          <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 filter-btn" data-filter="Approved">
+            <i class="bi bi-check2 text-success me-1"></i>Approved
+          </button>
+          <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 filter-btn" data-filter="Rejected">
+            <i class="bi bi-x text-danger me-1"></i>Rejected
+          </button>
+          <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 filter-btn" data-filter="Sent Back">
+            <i class="bi bi-arrow-return-left text-warning me-1"></i>Sent Back
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="input-group input-group-sm" style="max-width: 320px;">
+          <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" id="historySearchInput" class="form-control" placeholder="Search by PR#, dept, comment...">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approvals History Table Card -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <span class="p-2 rounded bg-navy text-white" style="background-color: #0F2A4A;">
+          <i class="bi bi-journal-check"></i>
+        </span>
+        <div>
+          <h6 class="mb-0 fw-bold text-dark">Completed Approvals Log</h6>
+          <small class="text-muted" id="historySubtitle">Showing {{ approvals|length }} historical decision{{(approvals|length != 1) ? ('s') : ('')}}</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body p-0">
+      {% if approvals %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="historyTable">
+          <thead class="table-light">
+            <tr>
+              <th scope="col" class="ps-4">PR Number</th>
+              <th scope="col">Department</th>
+              <th scope="col">Requester</th>
+              <th scope="col" class="text-center">Tier</th>
+              <th scope="col" class="text-center">My Decision</th>
+              <th scope="col" style="width: 25%;">Review Comments</th>
+              <th scope="col">Acted On Date</th>
+              <th scope="col" class="text-end pe-4">Total Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in approvals %}
+            <tr class="history-row" data-status="{{ a.status }}" data-search="{{ a.requisition.pr_number }} {{(a.requisition.department) ? (a.requisition.department.name) : ('')}} {{ a.requisition.requester.full_name }} {{ a.status }} {{ a.comments or '' }}">
+              <td class="ps-4">
+                <span class="fw-bold text-dark fs-6">{{ a.requisition.pr_number }}</span>
+                <div class="small text-muted">{{ a.requisition.items|length }} line item{{(a.requisition.items|length != 1) ? ('s') : ('')}}</div>
+              </td>
+              <td>
+                <span class="fw-medium text-dark">{{(a.requisition.department) ? (a.requisition.department.name) : ('N/A')}}</span>
+                {% if a.requisition.department != null and a.requisition.department.code != null %}
+                <span class="badge bg-light text-muted border ms-1">{{ a.requisition.department.code }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="small fw-semibold text-dark">{{ a.requisition.requester.full_name }}</div>
+                <div class="small text-muted">{{ a.requisition.requester.email }}</div>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-navy text-white px-2 py-1" style="background-color: #0F2A4A;">
+                  Level {{ a.level }}
+                </span>
+                <div class="small text-muted" style="font-size: 0.72rem;">{{ a.approver_role }}</div>
+              </td>
+              <td class="text-center">
+                {% if a.status == 'Approved' %}
+                <span class="badge-status badge-approved">
+                  <i class="bi bi-check-circle-fill"></i> Approved
+                </span>
+                {% elseif a.status == 'Rejected' %}
+                <span class="badge-status badge-rejected">
+                  <i class="bi bi-x-circle-fill"></i> Rejected
+                </span>
+                {% elseif a.status == 'Sent Back' %}
+                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-1 fw-semibold">
+                  <i class="bi bi-arrow-return-left me-1"></i>Sent Back
+                </span>
+                {% else %}
+                <span class="badge bg-light text-dark rounded-pill px-3 py-1">
+                  {{ a.status }}
+                </span>
+                {% endif %}
+              </td>
+              <td>
+                {% if a.comments %}
+                <div class="small text-dark p-2 rounded bg-light border text-break">
+                  <i class="bi bi-chat-quote text-muted me-1"></i>{{ a.comments }}
+                </div>
+                {% else %}
+                <span class="small text-muted fst-italic">No comments entered</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if a.acted_at %}
+                <span class="small text-dark fw-medium">{{ strftime(a.acted_at, '%d %b %Y') }}</span>
+                <div class="small text-muted">{{ strftime(a.acted_at, '%H:%M') }}</div>
+                {% else %}
+                <span class="small text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="text-end pe-4">
+                <span class="fw-bold text-navy fs-6">₹{{ format_currency(a.requisition.total_amount) }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state p-5">
+        <i class="bi bi-clock-history display-4 text-muted opacity-50"></i>
+        <h5 class="mt-3">No Approval History Yet</h5>
+        <p class="text-muted">You have not reviewed or acted on any purchase requisitions yet.</p>
+        <a href="{{ url_for('approver.inbox') }}" class="btn btn-primary mt-2">
+          <i class="bi bi-inbox me-1"></i> Check Approval Inbox
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('historySearchInput');
+    const tableSubtitle = document.getElementById('historySubtitle');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const rows = document.querySelectorAll('.history-row');
+
+    let currentFilter = 'all';
+
+    function filterTable() {
+      const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+      let visibleCount = 0;
+
+      rows.forEach(row => {
+        const rowStatus = row.getAttribute('data-status') || '';
+        const rowSearch = (row.getAttribute('data-search') || '').toLowerCase();
+
+        const matchesStatus = (currentFilter === 'all' || rowStatus === currentFilter);
+        const matchesQuery = (!query || rowSearch.includes(query));
+
+        if (matchesStatus && matchesQuery) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      if (tableSubtitle) {
+        tableSubtitle.textContent = `Showing ${visibleCount} of ${rows.length} historical decisions`;
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', filterTable);
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', function () {
+        filterBtns.forEach(b => {
+          b.classList.remove('active', 'btn-navy');
+          b.classList.add('btn-light', 'border');
+        });
+        this.classList.add('active', 'btn-navy');
+        this.classList.remove('btn-light', 'border');
+
+        currentFilter = this.getAttribute('data-filter');
+        filterTable();
+      });
+    });
+  });
+</script>
+{% endblock %}

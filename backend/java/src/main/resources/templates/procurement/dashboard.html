@@ -1,0 +1,446 @@
+{% extends 'base' %}
+
+{% block title %}Procurement Dashboard{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0 py-1">
+    <li class="breadcrumb-item"><a href="{{ url_for('procurement.dashboard') }}" class="text-decoration-none">Procurement</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h1 class="page-title mb-1">
+        <i class="bi bi-speedometer2 text-primary me-2"></i>Procurement Command Center
+      </h1>
+      <p class="page-subtitle mb-0">Monitor approved requisitions, purchase order lifecycle, and vendor fulfillment.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('procurement.approved_prs') }}" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm">
+        <i class="bi bi-check2-circle fs-6"></i>
+        <span>View Approved PRs</span>
+        {% if stats.approved_prs > 0 %}
+        <span class="badge bg-white text-primary rounded-pill px-2 py-1 ms-1">{{ stats.approved_prs }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('procurement.po_list') }}" class="btn btn-navy d-inline-flex align-items-center gap-2 shadow-sm">
+        <i class="bi bi-file-earmark-text fs-6"></i>
+        <span>All Purchase Orders</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 4 Stat Cards -->
+  <div class="row g-3 mb-4">
+    <!-- Stat 1: Approved PRs -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <a href="{{ url_for('procurement.approved_prs') }}" class="stat-card border-0 text-decoration-none">
+        <div class="stat-icon teal">
+          <i class="bi bi-clipboard-check"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-teal">{{ stats.approved_prs }}</div>
+          <div class="stat-label fw-semibold">Approved PRs Pending PO</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-arrow-right-circle text-primary"></i>
+            <span>Ready for PO issue</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Stat 2: Open POs -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <a href="{{ url_for('procurement.po_list') }}" class="stat-card border-0 text-decoration-none">
+        <div class="stat-icon navy">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-dark">{{ stats.open_pos }}</div>
+          <div class="stat-label fw-semibold">Active Open POs</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-arrow-repeat text-info"></i>
+            <span>In fulfillment pipeline</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Stat 3: Total Spend -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card border-0">
+        <div class="stat-icon green">
+          <i class="bi bi-currency-rupee"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value text-success" title="₹{{ format_currency(stats.total_spend) }}">
+            {% if stats.total_spend >= 10000000 %}
+              ₹{{ format_currency(stats.total_spend / 10000000) }} Cr
+            {% elseif stats.total_spend >= 100000 %}
+              ₹{{ format_currency(stats.total_spend / 100000) }} L
+            {% else %}
+              ₹{{ format_currency(stats.total_spend) }}
+            {% endif %}
+          </div>
+          <div class="stat-label fw-semibold">Total PO Spend</div>
+          <div class="d-flex align-items-center gap-1 mt-2 text-muted small">
+            <i class="bi bi-shield-check text-success"></i>
+            <span>Cumulative commitment</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat 4: Deliveries Due -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <a href="{{ url_for('procurement.po_list', status='Sent to Supplier') }}" class="stat-card border-0 text-decoration-none">
+        <div class="stat-icon {% if stats.deliveries_due > 0 %}orange{% else %}purple{% endif %}">
+          <i class="bi bi-truck"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="stat-value {% if stats.deliveries_due > 0 %}text-warning{% else %}text-secondary{% endif %}">
+            {{ stats.deliveries_due }}
+          </div>
+          <div class="stat-label fw-semibold">Deliveries Due Today</div>
+          <div class="d-flex align-items-center gap-1 mt-2 small {% if stats.deliveries_due > 0 %}text-warning fw-medium{% else %}text-muted{% endif %}">
+            {% if stats.deliveries_due > 0 %}
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>Requires receipt tracking</span>
+            {% else %}
+            <i class="bi bi-check-circle"></i>
+            <span>All on schedule</span>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Charts & Analytics Row -->
+  <div class="row g-4 mb-4">
+    <!-- Top Suppliers Card -->
+    <div class="col-12 col-lg-7">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-primary-subtle text-primary">
+              <i class="bi bi-building"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Top Suppliers by Spend</h6>
+              <small class="text-muted">Top contracting partners and volume</small>
+            </div>
+          </div>
+          <a href="{{ url_for('procurement.supplier_performance') }}" class="btn btn-sm btn-outline-primary">
+            Performance Matrix <i class="bi bi-chevron-right ms-1"></i>
+          </a>
+        </div>
+        <div class="card-body p-0">
+          {% if top_suppliers %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col" class="ps-4">Rank & Supplier</th>
+                  <th scope="col" class="text-center">Orders Issued</th>
+                  <th scope="col" class="text-end pe-4">Total Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for sup in top_suppliers %}
+                <tr>
+                  <td class="ps-4">
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="badge rounded-circle bg-light text-dark border fw-bold" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                        {{ loop.index }}
+                      </span>
+                      <div>
+                        <div class="fw-semibold text-dark">{{ first_letter(sup) }}</div>
+                        <div class="small text-muted">Primary Partner</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1 fw-medium">
+                      {{ sup[1] }} PO{{(sup[1] != 1) ? ('s') : ('')}}
+                    </span>
+                  </td>
+                  <td class="text-end pe-4">
+                    <span class="fw-bold text-navy">₹{{ format_currency(sup[2] or 0) }}</span>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="p-5 text-center text-muted">
+            <i class="bi bi-buildings fs-1 opacity-50 mb-2"></i>
+            <p class="mb-0">No supplier spend records registered yet.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- PO Status Breakdown Card (Chart.js) -->
+    <div class="col-12 col-lg-5">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-info-subtle text-info">
+              <i class="bi bi-pie-chart"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Active Order Statuses</h6>
+              <small class="text-muted">Current fulfillment stages</small>
+            </div>
+          </div>
+        </div>
+        <div class="card-body d-flex flex-column justify-content-center align-items-center p-4">
+          <div style="position: relative; height: 210px; width: 100%;">
+            <canvas id="poStatusChart"></canvas>
+          </div>
+          <div class="d-flex flex-wrap justify-content-center gap-3 mt-3 pt-2 border-top w-100 small text-muted">
+            <span><i class="bi bi-circle-fill text-primary me-1"></i>Created</span>
+            <span><i class="bi bi-circle-fill text-info me-1"></i>Sent</span>
+            <span><i class="bi bi-circle-fill text-warning me-1"></i>Acknowledged</span>
+            <span><i class="bi bi-circle-fill text-purple me-1" style="color: #7b1fa2;"></i>Partial</span>
+            <span><i class="bi bi-circle-fill text-success me-1"></i>Delivered</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Requisitions & POs Grid -->
+  <div class="row g-4">
+    <!-- Section 1: Approved PRs awaiting PO -->
+    <div class="col-12 col-xl-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-success-subtle text-success">
+              <i class="bi bi-file-earmark-check"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Approved PRs Ready for PO</h6>
+              <small class="text-muted">Requisitions approved by management</small>
+            </div>
+          </div>
+          <a href="{{ url_for('procurement.approved_prs') }}" class="btn btn-sm btn-light border text-primary">
+            View All ({{ approved_prs|length }}) <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        <div class="card-body p-0">
+          {% if approved_prs %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col" class="ps-3">PR Details</th>
+                  <th scope="col">Department</th>
+                  <th scope="col" class="text-end">Amount</th>
+                  <th scope="col" class="text-center pe-3">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for pr in approved_prs %}
+                <tr>
+                  <td class="ps-3">
+                    <div class="fw-semibold text-dark">{{ pr.pr_number }}</div>
+                    <div class="small text-muted">
+                      {{(pr.submitted_at) ? (strftime(pr.submitted_at, '%d %b %Y')) : ('Recent')}}
+                      {% if pr.urgency == 'Critical' %}
+                      <span class="badge bg-danger-subtle text-danger ms-1">Critical</span>
+                      {% elseif pr.urgency == 'High' %}
+                      <span class="badge bg-warning-subtle text-warning ms-1">High</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td>
+                    <span class="small fw-medium">{{(pr.department) ? (pr.department.name) : ('N/A')}}</span>
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-bold text-navy">₹{{ format_currency(pr.total_amount) }}</span>
+                  </td>
+                  <td class="text-center pe-3">
+                    <a href="{{ url_for('procurement.create_po', pr_id=pr.id) }}" class="btn btn-sm btn-primary px-3 shadow-sm">
+                      <i class="bi bi-plus-circle me-1"></i>Create PO
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted">
+            <i class="bi bi-check-all fs-1 text-success opacity-50 mb-2"></i>
+            <p class="mb-0">No approved PRs pending conversion.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Recent Open POs -->
+    <div class="col-12 col-xl-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="p-2 rounded bg-navy text-white" style="background-color: #0F2A4A;">
+              <i class="bi bi-receipt"></i>
+            </span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Active Purchase Orders</h6>
+              <small class="text-muted">Ongoing vendor procurement contracts</small>
+            </div>
+          </div>
+          <a href="{{ url_for('procurement.po_list') }}" class="btn btn-sm btn-light border text-navy">
+            View All ({{ open_pos|length }}) <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        <div class="card-body p-0">
+          {% if open_pos %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col" class="ps-3">PO Number</th>
+                  <th scope="col">Supplier</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="text-end">Total (₹)</th>
+                  <th scope="col" class="text-center pe-3">View</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for po in open_pos %}
+                <tr>
+                  <td class="ps-3">
+                    <a href="{{ url_for('procurement.po_detail', po_id=po.id) }}" class="fw-bold text-decoration-none text-primary">
+                      {{ po.po_number }}
+                    </a>
+                    <div class="small text-muted">{{(po.created_at) ? (strftime(po.created_at, '%d %b %Y')) : ('')}}</div>
+                  </td>
+                  <td>
+                    <div class="text-truncate fw-medium" style="max-width: 140px;" title="{{(po.supplier) ? (po.supplier.company_name) : ('N/A')}}">
+                      {{(po.supplier) ? (po.supplier.company_name) : ('N/A')}}
+                    </div>
+                  </td>
+                  <td>
+                    {% if po.status == 'Created' %}
+                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1">Created</span>
+                    {% elseif po.status == 'Sent to Supplier' %}
+                    <span class="badge bg-info-subtle text-info rounded-pill px-2 py-1">Sent</span>
+                    {% elseif po.status == 'Acknowledged' %}
+                    <span class="badge bg-warning-subtle text-warning rounded-pill px-2 py-1">Acknowledged</span>
+                    {% elseif po.status == 'Partially Delivered' %}
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1">Partial</span>
+                    {% elseif po.status == 'Delivered' %}
+                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1">Delivered</span>
+                    {% elseif po.status == 'Invoiced' %}
+                    <span class="badge bg-dark-subtle text-dark rounded-pill px-2 py-1">Invoiced</span>
+                    {% else %}
+                    <span class="badge bg-light text-dark rounded-pill px-2 py-1">{{ po.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-semibold">₹{{ format_currency(po.total_amount) }}</span>
+                  </td>
+                  <td class="text-center pe-3">
+                    <a href="{{ url_for('procurement.po_detail', po_id=po.id) }}" class="btn btn-sm btn-light border p-1 px-2" title="View PO Details">
+                      <i class="bi bi-chevron-right text-muted"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted">
+            <i class="bi bi-inbox fs-1 opacity-50 mb-2"></i>
+            <p class="mb-0">No active purchase orders currently open.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // PO status distribution calculation
+    const statusCounts = {
+      'Created': 0,
+      'Sent to Supplier': 0,
+      'Acknowledged': 0,
+      'Partially Delivered': 0,
+      'Delivered': 0,
+      'Invoiced': 0
+    };
+
+    {% for po in open_pos %}
+      if (statusCounts['{{ po.status }}'] !== undefined) {
+        statusCounts['{{ po.status }}']++;
+      }
+    {% endfor %}
+
+    const ctx = document.getElementById('poStatusChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Created', 'Sent to Supplier', 'Acknowledged', 'Partial Delivery', 'Delivered', 'Invoiced'],
+        datasets: [{
+          data: [
+            statusCounts['Created'],
+            statusCounts['Sent to Supplier'],
+            statusCounts['Acknowledged'],
+            statusCounts['Partially Delivered'],
+            statusCounts['Delivered'],
+            statusCounts['Invoiced']
+          ],
+          backgroundColor: [
+            '#6c757d',
+            '#0288d1',
+            '#f57c00',
+            '#7b1fa2',
+            '#2e7d32',
+            '#0f2a4a'
+          ],
+          borderWidth: 2,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return ` ${context.label}: ${context.raw} POs`;
+              }
+            }
+          }
+        },
+        cutout: '72%'
+      }
+    });
+  });
+</script>
+{% endblock %}

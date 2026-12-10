@@ -1,0 +1,226 @@
+{% extends 'base' %}
+
+{% block title %}Suppliers Directory{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none">Admin</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Suppliers</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="page-title"><i class="bi bi-building-fill text-primary me-2"></i>Supplier Directory</h1>
+      <p class="page-subtitle">Track accredited suppliers, vendor onboarding requests, and performance metrics</p>
+    </div>
+    <div>
+      <a href="{{ url_for('admin.add_supplier') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle-fill me-1"></i> Add Supplier
+      </a>
+    </div>
+  </div>
+
+  <!-- Status Filter Navigation Tabs -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="btn-group" role="group" aria-label="Supplier Status Filters">
+      <a href="{{ url_for('admin.suppliers') }}" 
+         class="btn btn-sm {% if not status_filter %}btn-navy{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-grid-fill me-1"></i> All
+      </a>
+      <a href="{{ url_for('admin.suppliers', status='Pending Validation') }}" 
+         class="btn btn-sm {% if status_filter == 'Pending Validation' %}btn-warning text-dark fw-bold{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-hourglass-split me-1"></i> Pending
+      </a>
+      <a href="{{ url_for('admin.suppliers', status='Active') }}" 
+         class="btn btn-sm {% if status_filter == 'Active' %}btn-success{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-check-circle-fill me-1"></i> Active
+      </a>
+      <a href="{{ url_for('admin.suppliers', status='Blacklisted') }}" 
+         class="btn btn-sm {% if status_filter == 'Blacklisted' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-slash-circle-fill me-1"></i> Blacklisted
+      </a>
+      <a href="{{ url_for('admin.suppliers', status='Rejected') }}" 
+         class="btn btn-sm {% if status_filter == 'Rejected' %}btn-danger{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-x-circle-fill me-1"></i> Rejected
+      </a>
+    </div>
+
+    <!-- Quick search input -->
+    <div style="min-width: 260px;">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input type="text" id="supplierSearch" class="form-control border-start-0 ps-0" placeholder="Filter current list..."/>
+      </div>
+    </div>
+  </div>
+
+  <!-- Suppliers Table Card -->
+  <div class="table-card">
+    <div class="table-card-header d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-buildings text-navy"></i>
+        <span>Suppliers</span>
+        <span class="badge bg-secondary-subtle text-secondary ms-1" id="supplierCountBadge">{{ suppliers|length }}</span>
+      </div>
+      {% if status_filter %}
+      <span class="badge bg-light text-muted border">Filtered by: {{ status_filter }}</span>
+      {% endif %}
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0" id="suppliersTable">
+        <thead>
+          <tr>
+            <th>Company & GST</th>
+            <th>Contact & Email</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Performance</th>
+            <th>Registered</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if suppliers is not empty %}
+            {% for s in suppliers %}
+            <tr class="supplier-row" 
+                data-company="{{ s.company_name|lower }}" 
+                data-email="{{ s.email|lower }}" 
+                data-contact="{{ s.contact_person|lower }}" 
+                data-category="{{ (s.category != null) ? s.category.name : '' }}"
+                data-gst="{{ (s.gst_id or '')|lower }}">
+              <td>
+                <div>
+                  <a href="{{ url_for('admin.supplier_detail', supplier_id=s.id) }}" class="fw-semibold text-navy text-decoration-none">
+                    {{ s.company_name }}
+                  </a>
+                  {% if s.gst_id %}
+                  <div class="small font-monospace text-muted">GST: {{ s.gst_id }}</div>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="fw-medium text-navy small">{{ s.contact_person }}</div>
+                <div class="small text-muted font-monospace"><i class="bi bi-envelope me-1"></i>{{ s.email }}</div>
+                {% if s.phone %}
+                <div class="small text-muted"><i class="bi bi-telephone me-1"></i>{{ s.phone }}</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if s.category %}
+                <span class="badge bg-light text-navy border">
+                  <i class="bi bi-tag me-1 text-teal"></i>{{ s.category.name }}
+                </span>
+                {% else %}
+                <span class="text-muted small">Uncategorized</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if s.status == 'Active' %}
+                <span class="badge-status badge-active"><i class="bi bi-check-circle-fill"></i> Active</span>
+                {% elseif s.status == 'Pending Validation' %}
+                <span class="badge-status badge-pending-val"><i class="bi bi-hourglass-split"></i> Pending</span>
+                {% elseif s.status == 'Blacklisted' %}
+                <span class="badge-status badge-blacklisted"><i class="bi bi-slash-circle-fill"></i> Blacklisted</span>
+                {% elseif s.status == 'Rejected' %}
+                <span class="badge-status badge-rejected"><i class="bi bi-x-circle-fill"></i> Rejected</span>
+                {% else %}
+                <span class="badge-status badge-draft">{{ s.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-1">
+                  {% set score = s.overall_score or 0 %}
+                  <span class="rating-stars me-1">
+                    {% for i in range(1, 6) %}
+                      {% if score >= i %}
+                      <i class="bi bi-star-fill"></i>
+                      {% elseif score >= i - 0.5 %}
+                      <i class="bi bi-star-half"></i>
+                      {% else %}
+                      <i class="bi bi-star text-black-50"></i>
+                      {% endif %}
+                    {% endfor %}
+                  </span>
+                  <span class="small fw-bold text-navy">
+                    {{(score > 0) ? ("%.1f"|format(score)) : ('N/A')}}
+                  </span>
+                </div>
+              </td>
+              <td class="small text-muted text-nowrap">
+                {{(s.created_at) ? (strftime(s.created_at, '%b %d, %Y')) : ('—')}}
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('admin.supplier_detail', supplier_id=s.id) }}" class="btn btn-outline-primary btn-sm px-3">
+                  <i class="bi bi-eye me-1"></i> View
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="bi bi-building-slash fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                <div class="fw-semibold">No Suppliers Found</div>
+                <p class="small text-muted mb-3">
+                  {% if status_filter %}
+                  No suppliers matching status "{{ status_filter }}".
+                  {% else %}
+                  No suppliers registered in the system yet.
+                  {% endif %}
+                </p>
+                {% if status_filter %}
+                <a href="{{ url_for('admin.suppliers') }}" class="btn btn-sm btn-outline-secondary me-2">Clear Filter</a>
+                {% endif %}
+                <a href="{{ url_for('admin.add_supplier') }}" class="btn btn-sm btn-primary">Add New Supplier</a>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('supplierSearch');
+    const rows = document.querySelectorAll('.supplier-row');
+    const countBadge = document.getElementById('supplierCountBadge');
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        const query = (this.value || '').trim().toLowerCase();
+        let visible = 0;
+
+        rows.forEach(row => {
+          const company = row.getAttribute('data-company') || '';
+          const email = row.getAttribute('data-email') || '';
+          const contact = row.getAttribute('data-contact') || '';
+          const cat = row.getAttribute('data-category') || '';
+          const gst = row.getAttribute('data-gst') || '';
+
+          const match = !query || company.includes(query) || email.includes(query) || contact.includes(query) || cat.includes(query) || gst.includes(query);
+          if (match) {
+            row.style.display = '';
+            visible++;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        if (countBadge) countBadge.textContent = visible;
+      });
+    }
+  });
+</script>
+{% endblock %}

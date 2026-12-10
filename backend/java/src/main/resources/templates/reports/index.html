@@ -1,0 +1,354 @@
+{% extends 'base' %}
+
+{% block title %}Procurement Reports & Intelligence{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{(current_user.role == 'Admin') ? (url_for('admin.dashboard')) : (url_for('procurement.dashboard'))}}" class="text-decoration-none">Dashboard</a></li>
+    <li class="breadcrumb-item active text-muted" aria-current="page">Reports</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="reports-container animate-in">
+  <!-- Page Header -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 page-header mb-4">
+    <div>
+      <h1 class="page-title d-flex align-items-center gap-2">
+        <i class="bi bi-bar-chart-line text-primary"></i>
+        Reports &amp; Analytics
+      </h1>
+      <p class="page-subtitle">Access enterprise procurement metrics, budget analytics, supplier audits, and regulatory export summaries.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill">
+        <i class="bi bi-shield-check text-success me-1"></i> Data Freshness: Real-time
+      </span>
+      <a href="{{ url_for('api.api_docs') }}" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 shadow-sm">
+        <i class="bi bi-code-slash"></i> API Docs
+      </a>
+    </div>
+  </div>
+
+  <!-- Key Metrics Strip -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon teal">
+          <i class="bi bi-cash-stack"></i>
+        </div>
+        <div>
+          <div class="stat-label">Financial Analytics</div>
+          <div class="fw-bold text-dark mt-1">Spend &amp; Cost Center</div>
+          <small class="text-muted">PO vs Budget audit</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="bi bi-patch-check"></i>
+        </div>
+        <div>
+          <div class="stat-label">Vendor Health</div>
+          <div class="fw-bold text-dark mt-1">Vendor Scorecards</div>
+          <small class="text-muted">Delivery &amp; quality KPIs</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div>
+          <div class="stat-label">Governance</div>
+          <div class="fw-bold text-dark mt-1">Approval Queues</div>
+          <small class="text-muted">Cycle time &amp; bottlenecks</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="bi bi-pie-chart"></i>
+        </div>
+        <div>
+          <div class="stat-label">Allocations</div>
+          <div class="fw-bold text-dark mt-1">Budget Monitoring</div>
+          <small class="text-muted">Department utilization</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reports Grid (6 Cards) -->
+  <div class="row g-4">
+    <!-- Card 1: Spend Analysis -->
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 border-0 shadow-sm report-card">
+        <div class="card-body p-4 d-flex flex-column">
+          <div class="d-flex align-items-start justify-content-between mb-3">
+            <div class="report-icon-wrapper teal-gradient">
+              <i class="bi bi-cash-stack"></i>
+            </div>
+            <span class="badge bg-teal-subtle text-teal fw-semibold rounded-pill px-2.5 py-1">Financial</span>
+          </div>
+          <h4 class="h5 fw-bold text-navy mb-2">Spend Analysis</h4>
+          <p class="text-muted small flex-grow-1">
+            Comprehensive breakdown of procurement spending across active departments, line-item categories, and 12-month expenditure trends with interactive charts.
+          </p>
+          <div class="report-meta border-top pt-3 mt-3">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <a href="{{ url_for('reports.spend_analysis') }}" class="btn btn-primary btn-sm px-3 d-flex align-items-center gap-1">
+                <span>View Report</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('reports.spend_analysis_pdf') }}" class="btn btn-outline-secondary" title="Download PDF Report">
+                  <i class="bi bi-file-earmark-pdf text-danger"></i> PDF
+                </a>
+                <a href="{{ url_for('reports.spend_analysis_excel') }}" class="btn btn-outline-secondary" title="Export Excel Spreadsheet">
+                  <i class="bi bi-file-earmark-excel text-success"></i> Excel
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Supplier Performance -->
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 border-0 shadow-sm report-card">
+        <div class="card-body p-4 d-flex flex-column">
+          <div class="d-flex align-items-start justify-content-between mb-3">
+            <div class="report-icon-wrapper green-gradient">
+              <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <span class="badge bg-success-subtle text-success fw-semibold rounded-pill px-2.5 py-1">Vendor Scorecard</span>
+          </div>
+          <h4 class="h5 fw-bold text-navy mb-2">Supplier Performance</h4>
+          <p class="text-muted small flex-grow-1">
+            Audit vendor efficiency with 3-dimensional ratings: on-time delivery ratios, verified quality standards, and price competitiveness benchmarks.
+          </p>
+          <div class="report-meta border-top pt-3 mt-3">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <a href="{{ url_for('reports.supplier_performance') }}" class="btn btn-primary btn-sm px-3 d-flex align-items-center gap-1">
+                <span>View Report</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('reports.supplier_performance_pdf') }}" class="btn btn-outline-secondary" title="Download PDF Report">
+                  <i class="bi bi-file-earmark-pdf text-danger"></i> PDF
+                </a>
+                <a href="{{ url_for('reports.supplier_performance_excel') }}" class="btn btn-outline-secondary" title="Export Excel Spreadsheet">
+                  <i class="bi bi-file-earmark-excel text-success"></i> Excel
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Pending Approvals -->
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 border-0 shadow-sm report-card">
+        <div class="card-body p-4 d-flex flex-column">
+          <div class="d-flex align-items-start justify-content-between mb-3">
+            <div class="report-icon-wrapper orange-gradient">
+              <i class="bi bi-hourglass-split"></i>
+            </div>
+            <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold rounded-pill px-2.5 py-1">Workflow SLA</span>
+          </div>
+          <h4 class="h5 fw-bold text-navy mb-2">Pending Approvals</h4>
+          <p class="text-muted small flex-grow-1">
+            Real-time requisition queue monitoring. Identify approval bottlenecks, review pending commitment amounts, urgency priorities, and turnaround times.
+          </p>
+          <div class="report-meta border-top pt-3 mt-3">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <a href="{{ url_for('reports.pending_approvals') }}" class="btn btn-primary btn-sm px-3 d-flex align-items-center gap-1">
+                <span>View Report</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('reports.pending_approvals_pdf') }}" class="btn btn-outline-secondary" title="Download PDF Report">
+                  <i class="bi bi-file-earmark-pdf text-danger"></i> PDF
+                </a>
+                <a href="{{ url_for('reports.pending_approvals_excel') }}" class="btn btn-outline-secondary" title="Export Excel Spreadsheet">
+                  <i class="bi bi-file-earmark-excel text-success"></i> Excel
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: PO Status -->
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 border-0 shadow-sm report-card">
+        <div class="card-body p-4 d-flex flex-column">
+          <div class="d-flex align-items-start justify-content-between mb-3">
+            <div class="report-icon-wrapper navy-gradient">
+              <i class="bi bi-file-earmark-check"></i>
+            </div>
+            <span class="badge bg-secondary-subtle text-secondary fw-semibold rounded-pill px-2.5 py-1">Operations</span>
+          </div>
+          <h4 class="h5 fw-bold text-navy mb-2">PO Status &amp; Lifecycle</h4>
+          <p class="text-muted small flex-grow-1">
+            Track purchase orders from dispatch to fulfillment. Monitor acknowledgment statuses, partial deliveries, milestone deadlines, and closed contracts.
+          </p>
+          <div class="report-meta border-top pt-3 mt-3">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <a href="{{ url_for('reports.po_status') }}" class="btn btn-primary btn-sm px-3 d-flex align-items-center gap-1">
+                <span>View Report</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+              <span class="text-muted small">
+                <i class="bi bi-funnel me-1"></i> Multi-state filter
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: Budget Utilization -->
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 border-0 shadow-sm report-card">
+        <div class="card-body p-4 d-flex flex-column">
+          <div class="d-flex align-items-start justify-content-between mb-3">
+            <div class="report-icon-wrapper purple-gradient">
+              <i class="bi bi-pie-chart"></i>
+            </div>
+            <span class="badge bg-purple-subtle text-purple fw-semibold rounded-pill px-2.5 py-1">Treasury</span>
+          </div>
+          <h4 class="h5 fw-bold text-navy mb-2">Budget Utilization</h4>
+          <p class="text-muted small flex-grow-1">
+            Department-level fiscal tracking comparing total sanctioned budgets, committed spend, and remaining runway with dynamic threshold color coding.
+          </p>
+          <div class="report-meta border-top pt-3 mt-3">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <a href="{{ url_for('reports.budget_utilization') }}" class="btn btn-primary btn-sm px-3 d-flex align-items-center gap-1">
+                <span>View Report</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+              <span class="badge bg-light text-dark border">
+                <i class="bi bi-speedometer2 me-1"></i> Progress gauges
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6: REST API & Data Service -->
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 border-0 shadow-sm report-card">
+        <div class="card-body p-4 d-flex flex-column">
+          <div class="d-flex align-items-start justify-content-between mb-3">
+            <div class="report-icon-wrapper blue-gradient">
+              <i class="bi bi-code-square"></i>
+            </div>
+            <span class="badge bg-info-subtle text-info-emphasis fw-semibold rounded-pill px-2.5 py-1">Developer API</span>
+          </div>
+          <h4 class="h5 fw-bold text-navy mb-2">REST API &amp; Integrations</h4>
+          <p class="text-muted small flex-grow-1">
+            Standard REST API documentation and endpoints for programmatic data extraction, automated PO syncing, supplier onboarding, and enterprise ERP integration.
+          </p>
+          <div class="report-meta border-top pt-3 mt-3">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <a href="{{ url_for('api.api_docs') }}" class="btn btn-outline-primary btn-sm px-3 d-flex align-items-center gap-1">
+                <span>Interactive Docs</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+              <span class="badge bg-dark-subtle text-dark border">
+                <i class="bi bi-key me-1"></i> Bearer Auth
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Export Advisory Banner -->
+  <div class="card mt-4 border-0 bg-white shadow-sm p-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="p-3 bg-light rounded-circle text-primary fs-3">
+          <i class="bi bi-info-circle"></i>
+        </div>
+        <div>
+          <h6 class="mb-1 fw-bold text-navy">Regulatory Compliance &amp; Scheduled Deliveries</h6>
+          <p class="text-muted small mb-0">
+            All PDF and Excel reports are generated on demand with cryptographic audit trails. For custom batch reporting, use our REST API.
+          </p>
+        </div>
+      </div>
+      <a href="{{ url_for('api.api_docs') }}" class="btn btn-sm btn-navy d-flex align-items-center gap-1">
+        <i class="bi bi-lightning-charge"></i> Explore API Endpoints
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+.report-card {
+  transition: transform var(--transition), box-shadow var(--transition);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+.report-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg) !important;
+}
+.report-icon-wrapper {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  color: #ffffff;
+}
+.teal-gradient {
+  background: linear-gradient(135deg, #1E88E5 0%, #00acc1 100%);
+}
+.green-gradient {
+  background: linear-gradient(135deg, #2E7D32 0%, #43a047 100%);
+}
+.orange-gradient {
+  background: linear-gradient(135deg, #F57C00 0%, #fb8c00 100%);
+}
+.navy-gradient {
+  background: linear-gradient(135deg, #0F2A4A 0%, #1a3a5c 100%);
+}
+.purple-gradient {
+  background: linear-gradient(135deg, #7B1FA2 0%, #ab47bc 100%);
+}
+.blue-gradient {
+  background: linear-gradient(135deg, #0277BD 0%, #0288d1 100%);
+}
+.text-navy {
+  color: #0F2A4A;
+}
+.bg-teal-subtle {
+  background-color: rgba(30, 136, 229, 0.12);
+}
+.text-teal {
+  color: #1E88E5;
+}
+.bg-purple-subtle {
+  background-color: rgba(123, 31, 162, 0.12);
+}
+.text-purple {
+  color: #7B1FA2;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base' %}
+
+{% block title %}Onboard Supplier{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none">Admin</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.suppliers') }}" class="text-decoration-none">Suppliers</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Add Supplier</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="animate-in" style="max-width: 920px; margin: 0 auto;">
+
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <a href="{{ url_for('admin.suppliers') }}" class="btn btn-outline-secondary btn-sm" title="Back to Suppliers">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="page-title mb-0">Onboard Direct Supplier</h1>
+        <p class="page-subtitle mt-1">Register a pre-verified vendor directly into the active supplier directory</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-bottom py-3">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-building-add text-primary fs-5"></i>
+        <span class="fw-bold text-navy">Supplier Profile & Credentials</span>
+      </div>
+    </div>
+    <div class="card-body p-4 p-md-5">
+      <form action="{{ url_for('admin.add_supplier') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+        <!-- Section 1: Company Information -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+            <span class="badge bg-primary-subtle text-primary rounded-circle px-2 py-1">1</span>
+            <h6 class="fw-bold text-navy mb-0">Company Legal Details</h6>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="company_name" class="form-label">Company / Legal Name <span class="text-danger">*</span></label>
+              <input type="text" id="company_name" name="company_name" class="form-control" placeholder="e.g. Acme Tech Solutions Pvt Ltd" required/>
+            </div>
+            <div class="col-md-6">
+              <label for="gst_id" class="form-label">GSTIN / Tax ID</label>
+              <input type="text" id="gst_id" name="gst_id" class="form-control font-monospace" placeholder="e.g. 29AAAAA0000A1Z5"/>
+              <div class="form-text">15-digit Goods & Services Tax Identification Number</div>
+            </div>
+            <div class="col-md-12">
+              <label for="category_id" class="form-label">Procurement Category</label>
+              <select id="category_id" name="category_id" class="form-select">
+                <option value="">Select Primary Supply Category...</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }} ({{ cat.code }})</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Contact Person & Communication -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+            <span class="badge bg-primary-subtle text-primary rounded-circle px-2 py-1">2</span>
+            <h6 class="fw-bold text-navy mb-0">Primary Contact & Address</h6>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="contact_person" class="form-label">Contact Person Name <span class="text-danger">*</span></label>
+              <input type="text" id="contact_person" name="contact_person" class="form-control" placeholder="e.g. Vikram Malhotra" required/>
+            </div>
+            <div class="col-md-6">
+              <label for="email" class="form-label">Official Email Address <span class="text-danger">*</span></label>
+              <input type="email" id="email" name="email" class="form-control" placeholder="sales@acmetech.com" required/>
+              <div class="form-text">Will receive automated PO notifications and dispatch requests.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="phone" class="form-label">Business Phone Number</label>
+              <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 9876543210"/>
+            </div>
+            <div class="col-md-12">
+              <label for="address" class="form-label">Registered Office Address</label>
+              <textarea id="address" name="address" class="form-control" rows="3" placeholder="Street, Building, City, State, PIN Code"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Banking & Settlement Details -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+            <span class="badge bg-primary-subtle text-primary rounded-circle px-2 py-1">3</span>
+            <h6 class="fw-bold text-navy mb-0">Settlement & Banking Information</h6>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="bank_name" class="form-label">Bank Name</label>
+              <input type="text" id="bank_name" name="bank_name" class="form-control" placeholder="e.g. HDFC Bank, ICICI Bank"/>
+            </div>
+            <div class="col-md-4">
+              <label for="bank_account" class="form-label">Account Number</label>
+              <input type="text" id="bank_account" name="bank_account" class="form-control font-monospace" placeholder="e.g. 50200012345678"/>
+            </div>
+            <div class="col-md-4">
+              <label for="bank_ifsc" class="form-label">IFSC / Routing Code</label>
+              <input type="text" id="bank_ifsc" name="bank_ifsc" class="form-control font-monospace text-uppercase" placeholder="e.g. HDFC0001234"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex align-items-center justify-content-end gap-2 pt-3 border-top">
+          <a href="{{ url_for('admin.suppliers') }}" class="btn btn-secondary px-4">Cancel</a>
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-check2-circle me-1"></i> Register & Activate Supplier
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

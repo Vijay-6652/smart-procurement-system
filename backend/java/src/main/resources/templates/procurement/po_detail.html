@@ -1,0 +1,301 @@
+{% extends 'base' %}
+{% block title %}PO {{ po.po_number }} — ProcureSphere{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0"><i class="bi bi-file-earmark-text me-2 text-primary"></i>{{ po.po_number }}</h4>
+    <small class="text-muted">Purchase Order Detail</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('procurement.download_po_pdf', po_id=po.id) }}" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-file-pdf me-1"></i>PDF
+    </a>
+    <a href="{{ url_for('procurement.download_po_excel', po_id=po.id) }}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-file-excel me-1"></i>Excel
+    </a>
+    <a href="{{ url_for('procurement.po_list') }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <!-- PO Info -->
+  <div class="col-lg-4 mb-4">
+    <div class="card shadow-sm border-0 mb-3">
+      <div class="card-header bg-primary text-white">
+        <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>PO Information</h6>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted">PO Number</td><td><strong>{{ po.po_number }}</strong></td></tr>
+          <tr><td class="text-muted">Status</td><td>
+            {% if po.status == 'Created' %}<span class="badge bg-secondary">{{ po.status }}</span>
+            {% elseif po.status == 'Sent to Supplier' %}<span class="badge bg-info text-dark">{{ po.status }}</span>
+            {% elseif po.status == 'Acknowledged' %}<span class="badge bg-primary">{{ po.status }}</span>
+            {% elseif po.status == 'Partially Delivered' %}<span class="badge bg-warning text-dark">{{ po.status }}</span>
+            {% elseif po.status == 'Delivered' %}<span class="badge bg-success">{{ po.status }}</span>
+            {% elseif po.status == 'Invoiced' %}<span class="badge" style="background:#20c997">{{ po.status }}</span>
+            {% elseif po.status == 'Closed' %}<span class="badge bg-dark">{{ po.status }}</span>
+            {% elseif po.status == 'Cancelled' %}<span class="badge bg-danger">{{ po.status }}</span>
+            {% else %}<span class="badge bg-secondary">{{ po.status }}</span>{% endif %}
+          </td></tr>
+          <tr><td class="text-muted">Created</td><td>{{ strftime(po.created_at, '%d %b %Y %H:%M') }}</td></tr>
+          <tr><td class="text-muted">Delivery Date</td><td>{{(po.delivery_date) ? (strftime(po.delivery_date, '%d %b %Y')) : ('—')}}</td></tr>
+          {% if po.acknowledged_at %}<tr><td class="text-muted">Acknowledged</td><td>{{ strftime(po.acknowledged_at, '%d %b %Y') }}</td></tr>{% endif %}
+          {% if po.delivered_at %}<tr><td class="text-muted">Delivered</td><td>{{ strftime(po.delivered_at, '%d %b %Y') }}</td></tr>{% endif %}
+          <tr><td class="text-muted">PR Reference</td>
+            <td>{% if po.requisition %}<a href="{{ url_for('department.pr_detail', pr_id=po.requisition.id) }}">{{ po.requisition.pr_number }}</a>{% else %}—{% endif %}</td>
+          </tr>
+          <tr><td class="text-muted">Officer</td><td>{{ po.officer.full_name }}</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-3">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-building me-2"></i>Supplier Details</h6>
+      </div>
+      <div class="card-body">
+        <p class="fw-bold mb-1">{{ po.supplier.company_name }}</p>
+        <p class="small text-muted mb-1"><i class="bi bi-person me-1"></i>{{ po.supplier.contact_person }}</p>
+        <p class="small text-muted mb-1"><i class="bi bi-envelope me-1"></i>{{ po.supplier.email }}</p>
+        {% if po.supplier.phone %}<p class="small text-muted mb-1"><i class="bi bi-telephone me-1"></i>{{ po.supplier.phone }}</p>{% endif %}
+        {% if po.supplier.gst_id %}<p class="small text-muted mb-0"><i class="bi bi-receipt me-1"></i>GST: {{ po.supplier.gst_id }}</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- Financials -->
+    <div class="card shadow-sm border-0">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-cash-stack me-2"></i>Financials</h6>
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Subtotal</span><span>₹{{ format_currency(po.total_amount) }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Tax</span><span>₹{{ format_currency(po.tax_amount) }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Discount</span><span>-₹{{ format_currency(po.discount_amount) }}</span>
+        </div>
+        <hr class="my-1">
+        <div class="d-flex justify-content-between fw-bold fs-5">
+          <span>Net Total</span><span class="text-primary">₹{{ format_currency(po.net_amount) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="col-lg-8">
+    <!-- Line Items -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-list-ul me-2"></i>Order Line Items</h6>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Item</th>
+                <th class="text-center">Qty</th>
+                <th>Unit</th>
+                <th class="text-end">Unit Price (₹)</th>
+                <th class="text-end">Total (₹)</th>
+                <th class="text-center">Delivered</th>
+                <th class="text-center">Fulfillment</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in po.items %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                  <strong>{{ item.item_name }}</strong>
+                  {% if item.description %}<br><small class="text-muted">{{ item.description }}</small>{% endif %}
+                </td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td>{{ item.unit }}</td>
+                <td class="text-end">{{ format_currency(item.unit_price) }}</td>
+                <td class="text-end fw-semibold">{{ format_currency(item.total_price) }}</td>
+                <td class="text-center">{{ item.delivered_quantity }}</td>
+                <td class="text-center">
+                  <div class="progress" style="height:6px; width:80px; margin:auto">
+                    <div class="progress-bar {% if item.fulfillment_pct == 100 %}bg-success{% elseif item.fulfillment_pct > 0 %}bg-warning{% else %}bg-danger{% endif %}"
+                         style="width:{{ item.fulfillment_pct }}%"></div>
+                  </div>
+                  <small class="text-muted">{{ item.fulfillment_pct }}%</small>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update Status -->
+    {% if not (['Closed', 'Cancelled'] contains po.status) %}
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>Update PO Status</h6>
+      </div>
+      <div class="card-body">
+        {% set transitions = {
+          'Created': ['Sent to Supplier', 'Cancelled'],
+          'Sent to Supplier': ['Acknowledged', 'Cancelled'],
+          'Acknowledged': ['Partially Delivered', 'Delivered'],
+          'Partially Delivered': ['Delivered'],
+          'Delivered': ['Invoiced', 'Closed'],
+          'Invoiced': ['Closed']
+        } %}
+        {% set allowed = transitions.get(po.status, []) %}
+        {% if allowed %}
+        <form method="POST" action="{{ url_for('procurement.update_po_status', po_id=po.id) }}" class="d-flex gap-2 align-items-center flex-wrap">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="status" class="form-select form-select-sm w-auto">
+            {% for s in allowed %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+        </form>
+        {% else %}
+        <p class="text-muted mb-0 small">No further status transitions available.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Record Goods Receipt -->
+    {% if ['Sent to Supplier', 'Acknowledged', 'Partially Delivered'] contains po.status %}
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-box-seam me-2"></i>Record Goods Receipt</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('procurement.record_receipt', po_id=po.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% for item in po.items %}
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">{{ item.item_name }} (Ordered: {{ item.quantity }} {{ item.unit }})</label>
+            <input type="number" name="delivered_qty_{{ item.id }}" class="form-control form-control-sm"
+                   value="{{ item.delivered_quantity }}" min="0" max="{{ item.quantity }}" step="0.01">
+          </div>
+          {% endfor %}
+          <div class="mb-2">
+            <label class="form-label small">Condition</label>
+            <select name="condition" class="form-select form-select-sm">
+              <option>Good</option><option>Partial</option><option>Damaged</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Notes</label>
+            <textarea name="notes" class="form-control form-control-sm" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check me-1"></i>Record Receipt</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Close & Rate PO -->
+    {% if po.status == 'Delivered' %}
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-success text-white">
+        <h6 class="mb-0"><i class="bi bi-star me-2"></i>Close PO & Rate Supplier</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('procurement.close_po', po_id=po.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row">
+            <div class="col-md-4 mb-2">
+              <label class="form-label small">Delivery Score (1-5)</label>
+              <input type="number" name="delivery_score" class="form-control form-control-sm" value="5" min="1" max="5" step="0.5">
+            </div>
+            <div class="col-md-4 mb-2">
+              <label class="form-label small">Quality Score (1-5)</label>
+              <input type="number" name="quality_score" class="form-control form-control-sm" value="5" min="1" max="5" step="0.5">
+            </div>
+            <div class="col-md-4 mb-2">
+              <label class="form-label small">Price Score (1-5)</label>
+              <input type="number" name="price_score" class="form-control form-control-sm" value="5" min="1" max="5" step="0.5">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Comments</label>
+            <textarea name="rating_comments" class="form-control form-control-sm" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-lock me-1"></i>Close PO & Submit Rating</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Goods Receipts History -->
+    {% if goods_receipts is not empty %}
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>Goods Receipt History</h6>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Date</th><th>Received By</th><th>Condition</th><th>Notes</th></tr></thead>
+          <tbody>
+            {% for gr in po.goods_receipts %}
+            <tr>
+              <td>{{ strftime(gr.receipt_date, '%d %b %Y') }}</td>
+              <td>{{(gr.received_by) ? (gr.received_by.full_name) : ('—')}}</td>
+              <td>{{ gr.condition }}</td>
+              <td>{{ gr.notes or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Invoices -->
+    {% if invoices is not empty %}
+    <div class="card shadow-sm border-0">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-receipt me-2"></i>Invoices</h6>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Invoice #</th><th>Amount (₹)</th><th>Date</th><th>Due Date</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for inv in po.invoices %}
+            <tr>
+              <td>{{ inv.invoice_number }}</td>
+              <td>₹{{ format_currency(inv.amount) }}</td>
+              <td>{{(inv.invoice_date) ? (strftime(inv.invoice_date, '%d %b %Y')) : ('—')}}</td>
+              <td>{{(inv.due_date) ? (strftime(inv.due_date, '%d %b %Y')) : ('—')}}</td>
+              <td><span class="badge bg-secondary">{{ inv.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if po.delivery_address or po.terms or po.notes %}
+    <div class="card shadow-sm border-0 mt-4">
+      <div class="card-header"><h6 class="mb-0"><i class="bi bi-card-text me-2"></i>Additional Information</h6></div>
+      <div class="card-body">
+        {% if po.delivery_address %}<p><strong>Delivery Address:</strong><br>{{ po.delivery_address }}</p>{% endif %}
+        {% if po.terms %}<p><strong>Terms & Conditions:</strong><br>{{ po.terms }}</p>{% endif %}
+        {% if po.notes %}<p class="mb-0"><strong>Notes:</strong><br>{{ po.notes }}</p>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

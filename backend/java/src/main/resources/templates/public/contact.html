@@ -1,0 +1,280 @@
+{% extends 'base' %}
+
+{% block title %}Contact Us{% endblock %}
+{% block meta_desc %}Contact ProcureSphere support or sales. Our procurement specialists are ready to assist your enterprise.{% endblock %}
+
+{% block public_content %}
+<!-- ══════════════════════════════════════════ PUBLIC NAVBAR ══════════════════════ -->
+<nav class="navbar navbar-expand-lg public-nav sticky-top">
+  <div class="container">
+    <a class="public-brand d-flex align-items-center gap-2" href="{{ url_for('public.home') }}">
+      <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+      <span class="public-brand-text">ProcureSphere</span>
+    </a>
+    <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavCollapse" aria-controls="publicNavCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-2"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="publicNavCollapse">
+      <div class="public-nav-links ms-auto me-lg-4">
+        <a href="{{ url_for('public.home') }}" class="{% if request.endpoint == 'public.home' %}active text-white bg-white bg-opacity-10{% endif %}">Home</a>
+        <a href="{{ url_for('public.about') }}" class="{% if request.endpoint == 'public.about' %}active text-white bg-white bg-opacity-10{% endif %}">About</a>
+        <a href="{{ url_for('public.how_it_works') }}" class="{% if request.endpoint == 'public.how_it_works' %}active text-white bg-white bg-opacity-10{% endif %}">How it Works</a>
+        <a href="{{ url_for('public.features') }}" class="{% if request.endpoint == 'public.features' %}active text-white bg-white bg-opacity-10{% endif %}">Features</a>
+        <a href="{{ url_for('public.faq') }}" class="{% if request.endpoint == 'public.faq' %}active text-white bg-white bg-opacity-10{% endif %}">FAQ</a>
+        <a href="{{ url_for('public.contact') }}" class="{% if request.endpoint == 'public.contact' %}active text-white bg-white bg-opacity-10{% endif %}">Contact</a>
+      </div>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3 fw-semibold">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm px-3 fw-semibold">Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════ HERO SECTION ══════════════════════ -->
+<header class="py-5 text-white position-relative" style="background: linear-gradient(135deg, var(--navy) 0%, #1565C0 70%, #0D47A1 100%);">
+  <div class="container py-4 text-center">
+    <span class="hero-badge animate-in mb-3">
+      <i class="bi bi-chat-left-dots me-1"></i> We're Here to Help
+    </span>
+    <h1 class="display-5 fw-bold mb-3 animate-in animate-delay-1">
+      Get in Touch with Our Team
+    </h1>
+    <p class="fs-5 text-white-50 max-w-700 mx-auto animate-in animate-delay-2">
+      Have questions about enterprise deployment, multi-tier approvals, or supplier onboarding? Send us a message and our team will get back to you promptly.
+    </p>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════ CONTACT CONTENT SECTION ══════════════════════ -->
+<section class="py-5" style="background: #F8FAFC;">
+  <div class="container py-4">
+
+    <!-- Flash Messages Container -->
+        {% if messages is not empty %}
+    <div class="flash-container">
+      {% for msg in messages %}
+      <div class="alert alert-{{ msg.category }} alert-dismissible fade show" role="alert">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        {{ msg.text }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-5 justify-content-center">
+      <!-- Contact Information Card -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4 h-100" style="background: linear-gradient(135deg, #0F2A4A 0%, #153a63 100%); color: #fff;">
+          <h3 class="fw-bold text-white mb-2">Connect Directly</h3>
+          <p class="text-white-50 mb-4 small">
+            Whether you are evaluating ProcureSphere for your enterprise or need assistance with your existing installation, our team is ready to support you.
+          </p>
+
+          <div class="d-flex flex-column gap-4 mb-4">
+            <!-- Address -->
+            <div class="d-flex align-items-start gap-3">
+              <div class="stat-icon teal flex-shrink-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                <i class="bi bi-geo-alt"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1 text-white">Global Headquarters</h6>
+                <div class="text-white-50 small leading-relaxed">
+                  ProcureSphere Systems Corp.<br/>
+                  100 Enterprise Way, Suite 400<br/>
+                  Silicon Valley, CA 94025, USA
+                </div>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="d-flex align-items-start gap-3">
+              <div class="stat-icon green flex-shrink-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                <i class="bi bi-envelope"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1 text-white">Email Inquiries</h6>
+                <div class="text-white-50 small">
+                  General: <a href="mailto:support@procuresphere.com" class="text-white text-decoration-none hover-teal">support@procuresphere.com</a><br/>
+                  Sales: <a href="mailto:sales@procuresphere.com" class="text-white text-decoration-none hover-teal">sales@procuresphere.com</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone -->
+            <div class="d-flex align-items-start gap-3">
+              <div class="stat-icon orange flex-shrink-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                <i class="bi bi-telephone"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1 text-white">Direct Line</h6>
+                <div class="text-white-50 small">
+                  Toll-Free: +1 (800) 555-PROCURE<br/>
+                  International: +1 (650) 441-9200
+                </div>
+              </div>
+            </div>
+
+            <!-- Business Hours -->
+            <div class="d-flex align-items-start gap-3">
+              <div class="stat-icon purple flex-shrink-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                <i class="bi bi-clock"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1 text-white">Operating Hours</h6>
+                <div class="text-white-50 small">
+                  Monday &ndash; Friday: 8:00 AM &ndash; 6:00 PM EST<br/>
+                  24/7 Priority Emergency Support for Tier-1 SLAs
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-white border-opacity-10 my-auto"/>
+
+          <div class="mt-4 pt-2">
+            <span class="text-white-50 small d-block mb-2">Connect with us on social networks</span>
+            <div class="d-flex gap-3">
+              <a href="#" class="text-white hover-teal fs-5" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+              <a href="#" class="text-white hover-teal fs-5" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+              <a href="#" class="text-white hover-teal fs-5" aria-label="GitHub"><i class="bi bi-github"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Form Card -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4 bg-white h-100">
+          <div class="mb-4">
+            <h3 class="fw-bold mb-2" style="color: #0F2A4A;">Send Us a Message</h3>
+            <p class="text-muted small">
+              Fill out the form below. All inquiries are assigned an automated ticket ID and answered within 1 business day.
+            </p>
+          </div>
+
+          <form method="POST" action="{{ url_for('public.contact') }}" novalidate>
+            <!-- CSRF Token -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+            <!-- Name -->
+            <div class="mb-3">
+              <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0" id="name" name="name" placeholder="John Doe" required/>
+              </div>
+            </div>
+
+            <!-- Email & Company (2 columns) -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="email" class="form-label">Business Email <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                  <input type="email" class="form-control border-start-0 ps-0" id="email" name="email" placeholder="john@company.com" required/>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="company" class="form-label">Company / Organization</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-building"></i></span>
+                  <input type="text" class="form-control border-start-0 ps-0" id="company" name="company" placeholder="Acme Enterprises"/>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subject -->
+            <div class="mb-3">
+              <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-tag"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0" id="subject" name="subject" placeholder="Enterprise Licensing Inquiry" required/>
+              </div>
+            </div>
+
+            <!-- Message -->
+            <div class="mb-4">
+              <label for="message" class="form-label">Message <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="message" name="message" rows="5" placeholder="Please describe how we can assist your team..." required></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary py-2 fw-semibold d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-send-fill"></i>
+                <span>Submit Inquiry</span>
+              </button>
+            </div>
+            <div class="text-center mt-3">
+              <small class="text-muted"><i class="bi bi-shield-check text-success me-1"></i>Your information is encrypted and never shared with third parties.</small>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ FOOTER ══════════════════════ -->
+<footer class="public-footer text-white pt-5 pb-4 border-top border-secondary border-opacity-25" style="background-color: #091d35 !important;">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+          <span class="fs-4 fw-bold text-white">ProcureSphere</span>
+        </div>
+        <p class="text-white-50 small mb-3">
+          Next-generation Enterprise Procurement Management System. Streamlining purchase requisitions, multi-level approvals, vendor collaboration, and purchase order lifecycles with enterprise-grade transparency.
+        </p>
+        <div class="d-flex gap-3">
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="GitHub"><i class="bi bi-github"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Product</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.features') }}" class="text-white-50 text-decoration-none hover-teal">Features</a></li>
+          <li><a href="{{ url_for('public.how_it_works') }}" class="text-white-50 text-decoration-none hover-teal">How It Works</a></li>
+          <li><a href="{{ url_for('public.faq') }}" class="text-white-50 text-decoration-none hover-teal">FAQ</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Supplier Portal</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Company</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">About Us</a></li>
+          <li><a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Contact Us</a></li>
+          <li><a href="{{ url_for('auth.login') }}" class="text-white-50 text-decoration-none hover-teal">Employee Login</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Enterprise Security</h6>
+        <p class="text-white-50 small mb-3">
+          Compliant with modern procurement governance, multi-tier RBAC, 256-bit encryption, and immutable audit logs.
+        </p>
+        <div class="d-flex align-items-center gap-2 p-2 rounded bg-white bg-opacity-10 border border-white border-opacity-10">
+          <i class="bi bi-shield-check text-info fs-4 ms-1"></i>
+          <span class="small text-white-50">Enterprise Ready &bull; 99.9% SLA Uptime</span>
+        </div>
+      </div>
+    </div>
+    <hr class="border-secondary border-opacity-25 my-4"/>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-white-50 gap-2">
+      <div>&copy; ProcureSphere. All rights reserved. Enterprise Procurement Platform.</div>
+      <div class="d-flex gap-3">
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Privacy Policy</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Terms of Service</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Security</a>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

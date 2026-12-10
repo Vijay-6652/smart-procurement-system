@@ -1,0 +1,418 @@
+{% extends 'base' %}
+
+{% block title %}Enterprise Features{% endblock %}
+{% block meta_desc %}Explore ProcureSphere's enterprise-grade procurement capabilities including PR automation, multi-tier approvals, vendor portal, and analytics.{% endblock %}
+
+{% block public_content %}
+<!-- ══════════════════════════════════════════ PUBLIC NAVBAR ══════════════════════ -->
+<nav class="navbar navbar-expand-lg public-nav sticky-top">
+  <div class="container">
+    <a class="public-brand d-flex align-items-center gap-2" href="{{ url_for('public.home') }}">
+      <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+      <span class="public-brand-text">ProcureSphere</span>
+    </a>
+    <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavCollapse" aria-controls="publicNavCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-2"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="publicNavCollapse">
+      <div class="public-nav-links ms-auto me-lg-4">
+        <a href="{{ url_for('public.home') }}" class="{% if request.endpoint == 'public.home' %}active text-white bg-white bg-opacity-10{% endif %}">Home</a>
+        <a href="{{ url_for('public.about') }}" class="{% if request.endpoint == 'public.about' %}active text-white bg-white bg-opacity-10{% endif %}">About</a>
+        <a href="{{ url_for('public.how_it_works') }}" class="{% if request.endpoint == 'public.how_it_works' %}active text-white bg-white bg-opacity-10{% endif %}">How it Works</a>
+        <a href="{{ url_for('public.features') }}" class="{% if request.endpoint == 'public.features' %}active text-white bg-white bg-opacity-10{% endif %}">Features</a>
+        <a href="{{ url_for('public.faq') }}" class="{% if request.endpoint == 'public.faq' %}active text-white bg-white bg-opacity-10{% endif %}">FAQ</a>
+        <a href="{{ url_for('public.contact') }}" class="{% if request.endpoint == 'public.contact' %}active text-white bg-white bg-opacity-10{% endif %}">Contact</a>
+      </div>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3 fw-semibold">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm px-3 fw-semibold">Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════ HERO SECTION ══════════════════════ -->
+<header class="py-5 text-white position-relative" style="background: linear-gradient(135deg, var(--navy) 0%, #1565C0 70%, #0D47A1 100%);">
+  <div class="container py-4 text-center">
+    <span class="hero-badge animate-in mb-3">
+      <i class="bi bi-stars me-1"></i> Enterprise Capabilities
+    </span>
+    <h1 class="display-5 fw-bold mb-3 animate-in animate-delay-1">
+      Engineered for Modern Procurement Teams
+    </h1>
+    <p class="fs-5 text-white-50 max-w-700 mx-auto animate-in animate-delay-2">
+      Everything needed to control spending, automate requisition workflows, collaborate with suppliers, and ensure 100% audit compliance.
+    </p>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════ FEATURE DEEP DIVES ══════════════════════ -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <!-- Feature 1: PR Management -->
+    <div class="row align-items-center g-5 mb-5 pb-5 border-bottom border-light">
+      <div class="col-lg-6">
+        <div class="stat-icon teal mb-3"><i class="bi bi-file-earmark-plus"></i></div>
+        <h3 class="fw-bold mb-3" style="color: #0F2A4A;">Smart Requisition Management</h3>
+        <p class="text-muted leading-relaxed mb-4">
+          Replace manual paperwork and scattered emails with a centralized, guided requisition portal. Department users specify exactly what they need with automatic validation against category codes and department budgets.
+        </p>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-check2-circle text-primary me-2"></i>Line-Item Granularity</h6>
+              <p class="text-muted small mb-0">Add multiple items with unit costs, specifications, and accounting tags.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-check2-circle text-primary me-2"></i>Budget Verification</h6>
+              <p class="text-muted small mb-0">Real-time alerts when requisitions exceed allocated departmental funds.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-check2-circle text-primary me-2"></i>Quote Attachments</h6>
+              <p class="text-muted small mb-0">Upload vendor estimates, RFQs, and technical spec sheets directly to the PR.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-check2-circle text-primary me-2"></i>Urgency Level Flags</h6>
+              <p class="text-muted small mb-0">Mark requests as Standard, Urgent, or Critical to expedite approval routing.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow p-4 rounded-4" style="background: linear-gradient(135deg, #F8FAFC 0%, #EDF2F7 100%);">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold text-navy"><i class="bi bi-receipt me-2"></i>PR-2026-0091 Summary</span>
+            <span class="badge bg-primary">Pending Approval</span>
+          </div>
+          <div class="table-responsive bg-white rounded-3 p-2 shadow-sm border mb-3">
+            <table class="table table-sm table-borderless mb-0">
+              <thead class="border-bottom">
+                <tr class="text-muted small">
+                  <th>Item</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-end">Unit</th>
+                  <th class="text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody class="small">
+                <tr>
+                  <td>Dell PowerEdge Server</td>
+                  <td class="text-center">2</td>
+                  <td class="text-end">$4,200</td>
+                  <td class="text-end fw-bold">$8,400</td>
+                </tr>
+                <tr>
+                  <td>Managed Switch 48-Port</td>
+                  <td class="text-center">4</td>
+                  <td class="text-end">$650</td>
+                  <td class="text-end fw-bold">$2,600</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex justify-content-between align-items-center px-2">
+            <span class="text-muted small">Department: Infrastructure & DevOps</span>
+            <span class="fw-bold text-navy fs-5">$11,000.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature 2: Multi-level Approvals -->
+    <div class="row align-items-center g-5 mb-5 pb-5 border-bottom border-light">
+      <div class="col-lg-6 order-lg-2">
+        <div class="stat-icon orange mb-3"><i class="bi bi-diagram-3"></i></div>
+        <h3 class="fw-bold mb-3" style="color: #0F2A4A;">Hierarchical Multi-Level Approvals</h3>
+        <p class="text-muted leading-relaxed mb-4">
+          Establish bulletproof internal controls with automated delegation of authority. Route requisitions dynamically across managers, department heads, and executive finance approvers.
+        </p>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-sliders text-warning me-2"></i>Spend Threshold Rules</h6>
+              <p class="text-muted small mb-0">Tiered policies (e.g. &lt;$1,000 auto, &lt;$10,000 Manager, &gt;$10,000 Director).</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-inbox text-warning me-2"></i>One-Click Inbox</h6>
+              <p class="text-muted small mb-0">Review full line items and approve or reject in seconds from desktop or tablet.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-chat-left-text text-warning me-2"></i>Reason Logging</h6>
+              <p class="text-muted small mb-0">Rejections mandate explanatory notes to foster transparent communication.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-clock-history text-warning me-2"></i>Approval History</h6>
+              <p class="text-muted small mb-0">Complete historical record of all past decisions with exact timestamps.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 order-lg-1">
+        <div class="card border-0 shadow p-4 rounded-4" style="background: linear-gradient(135deg, #0F2A4A 0%, #153a63 100%); color: #fff;">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="fw-bold"><i class="bi bi-shield-check text-warning me-2"></i>Approval Workflow Simulation</span>
+            <span class="badge bg-warning text-dark">Rule: CAPEX > $10K</span>
+          </div>
+          <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-white bg-opacity-10 mb-3">
+            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+              <i class="bi bi-check-lg"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-white">Tier 1: Team Manager</div>
+              <div class="small text-white-50">Approved &bull; Oct 28, 09:15 AM &bull; "Budget allocated"</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-white bg-opacity-10 mb-3">
+            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+              <i class="bi bi-check-lg"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-white">Tier 2: Department Head</div>
+              <div class="small text-white-50">Approved &bull; Oct 28, 10:40 AM &bull; "Project validated"</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3 p-3 rounded-3 border border-warning bg-warning bg-opacity-10">
+            <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+              <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-white">Tier 3: Finance Controller</div>
+              <div class="small text-warning">Awaiting Decision &bull; Alert sent via notification center</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature 3: PO Processing & Supplier Portal -->
+    <div class="row align-items-center g-5 mb-5 pb-5 border-bottom border-light">
+      <div class="col-lg-6">
+        <div class="stat-icon green mb-3"><i class="bi bi-file-earmark-check"></i></div>
+        <h3 class="fw-bold mb-3" style="color: #0F2A4A;">Purchase Orders & Supplier Portal</h3>
+        <p class="text-muted leading-relaxed mb-4">
+          Bridge the gap between your organization and your suppliers. Instantly convert authorized requisitions into official Purchase Orders and deliver them directly to your suppliers’ self-service dashboard.
+        </p>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-file-pdf text-success me-2"></i>Instant PDF POs</h6>
+              <p class="text-muted small mb-0">Generate beautifully branded, formatted PDF purchase orders automatically.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-building text-success me-2"></i>Supplier Onboarding</h6>
+              <p class="text-muted small mb-0">Vendors register with company details, GST/Tax IDs, and bank credentials.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-truck text-success me-2"></i>Dispatch Tracking</h6>
+              <p class="text-muted small mb-0">Suppliers submit shipping carrier info and tracking numbers live.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-star text-success me-2"></i>Vendor Scorecards</h6>
+              <p class="text-muted small mb-0">Track on-time delivery rates and order quality to rank top suppliers.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow p-4 rounded-4" style="background: #F8FAFC;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold text-navy"><i class="bi bi-building me-2"></i>Vendor: Acumen Industrial Corp</span>
+            <span class="badge bg-success">Active & Compliant</span>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <div class="p-3 bg-white rounded-3 border">
+                <div class="text-muted small">Total Fulfilled</div>
+                <div class="fw-bold fs-5 text-dark">48 Orders</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-white rounded-3 border">
+                <div class="text-muted small">On-Time Rate</div>
+                <div class="fw-bold fs-5 text-success">98.4%</div>
+              </div>
+            </div>
+          </div>
+          <div class="p-3 bg-white rounded-3 border">
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>GST Compliance Status:</span>
+              <span class="text-success fw-bold"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+            </div>
+            <div class="d-flex justify-content-between small text-muted">
+              <span>Average Fulfillment Time:</span>
+              <span class="fw-bold text-dark">3.2 Business Days</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature 4: Analytics & REST API -->
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 order-lg-2">
+        <div class="stat-icon purple mb-3"><i class="bi bi-graph-up"></i></div>
+        <h3 class="fw-bold mb-3" style="color: #0F2A4A;">Spend Analytics & Enterprise API</h3>
+        <p class="text-muted leading-relaxed mb-4">
+          Turn procurement transactions into strategic intelligence. Analyze spend volume by department, identify pricing anomalies, export reports to Excel, and integrate external software via our REST API.
+        </p>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-pie-chart text-purple me-2"></i>Spend Breakdown</h6>
+              <p class="text-muted small mb-0">Visual analysis of spend by product category and requesting department.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-file-earmark-spreadsheet text-purple me-2"></i>Excel Reporting</h6>
+              <p class="text-muted small mb-0">Download comprehensive raw transaction reports for financial auditing.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-key text-purple me-2"></i>Bearer Token API</h6>
+              <p class="text-muted small mb-0">Authenticate external applications with revocable API tokens.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold mb-1" style="color: #0F2A4A;"><i class="bi bi-shield-lock text-purple me-2"></i>Immutable Audit Logs</h6>
+              <p class="text-muted small mb-0">Every login, approval, edit, and status change is recorded with IP trace.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 order-lg-1">
+        <div class="card border-0 shadow p-4 rounded-4" style="background: linear-gradient(135deg, #0F2A4A 0%, #153a63 100%); color: #fff;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold"><i class="bi bi-code-square text-info me-2"></i>REST API & Analytics</span>
+            <span class="badge bg-info">v1 REST Endpoint</span>
+          </div>
+          <div class="p-3 rounded-3 bg-dark font-monospace small text-light mb-3">
+            <div class="text-info">// GET /api/v1/purchase-orders</div>
+            <div class="text-white-50">Authorization: Bearer ps_tok_99182a...</div>
+            <div class="text-success mt-2">{ "status": 200, "data": [ ... ] }</div>
+          </div>
+          <div class="p-3 rounded-3 bg-white bg-opacity-10">
+            <div class="d-flex justify-content-between small text-white-50 mb-1">
+              <span>Department Spend Distribution</span>
+              <span class="text-white">Active Quarter</span>
+            </div>
+            <div class="progress" style="height: 6px; background: rgba(255,255,255,0.2);">
+              <div class="progress-bar bg-info" style="width: 45%;"></div>
+              <div class="progress-bar bg-warning" style="width: 30%;"></div>
+              <div class="progress-bar bg-success" style="width: 25%;"></div>
+            </div>
+            <div class="d-flex justify-content-between small text-white-50 mt-2">
+              <span>IT (45%)</span>
+              <span>Ops (30%)</span>
+              <span>Facilities (25%)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ CTA SECTION ══════════════════════ -->
+<section class="py-5 text-white text-center position-relative" style="background: linear-gradient(135deg, #091d35 0%, #0F2A4A 60%, #153a63 100%);">
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <h2 class="display-6 fw-bold mb-3">Ready to Elevate Your Procurement Capabilities?</h2>
+        <p class="text-white-50 fs-5 mb-4">
+          Experience ProcureSphere’s complete feature suite tailored for modern enterprise workflows.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4 py-2 fw-semibold">
+            <i class="bi bi-person-plus me-2"></i> Register Free
+          </a>
+          <a href="{{ url_for('public.contact') }}" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
+            <i class="bi bi-telephone me-2"></i> Talk to Procurement Expert
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ FOOTER ══════════════════════ -->
+<footer class="public-footer text-white pt-5 pb-4 border-top border-secondary border-opacity-25" style="background-color: #091d35 !important;">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+          <span class="fs-4 fw-bold text-white">ProcureSphere</span>
+        </div>
+        <p class="text-white-50 small mb-3">
+          Next-generation Enterprise Procurement Management System. Streamlining purchase requisitions, multi-level approvals, vendor collaboration, and purchase order lifecycles with enterprise-grade transparency.
+        </p>
+        <div class="d-flex gap-3">
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="text-white-50 hover-teal fs-5" aria-label="GitHub"><i class="bi bi-github"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Product</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.features') }}" class="text-white-50 text-decoration-none hover-teal">Features</a></li>
+          <li><a href="{{ url_for('public.how_it_works') }}" class="text-white-50 text-decoration-none hover-teal">How It Works</a></li>
+          <li><a href="{{ url_for('public.faq') }}" class="text-white-50 text-decoration-none hover-teal">FAQ</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Supplier Portal</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Company</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">About Us</a></li>
+          <li><a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Contact Us</a></li>
+          <li><a href="{{ url_for('auth.login') }}" class="text-white-50 text-decoration-none hover-teal">Employee Login</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-white-50 text-decoration-none hover-teal">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h6 class="text-uppercase fw-semibold text-white mb-3 small tracking-wider">Enterprise Security</h6>
+        <p class="text-white-50 small mb-3">
+          Compliant with modern procurement governance, multi-tier RBAC, 256-bit encryption, and immutable audit logs.
+        </p>
+        <div class="d-flex align-items-center gap-2 p-2 rounded bg-white bg-opacity-10 border border-white border-opacity-10">
+          <i class="bi bi-shield-check text-info fs-4 ms-1"></i>
+          <span class="small text-white-50">Enterprise Ready &bull; 99.9% SLA Uptime</span>
+        </div>
+      </div>
+    </div>
+    <hr class="border-secondary border-opacity-25 my-4"/>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-white-50 gap-2">
+      <div>&copy; ProcureSphere. All rights reserved. Enterprise Procurement Platform.</div>
+      <div class="d-flex gap-3">
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Privacy Policy</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.about') }}" class="text-white-50 text-decoration-none hover-teal">Terms of Service</a>
+        <span>&bull;</span>
+        <a href="{{ url_for('public.contact') }}" class="text-white-50 text-decoration-none hover-teal">Security</a>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

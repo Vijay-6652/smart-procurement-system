@@ -1,0 +1,517 @@
+{% extends 'base' %}
+
+{% block title %}User Profile - ProcureSphere{% endblock %}
+
+{% block breadcrumb %}
+<div class="d-flex align-items-center gap-2">
+  <span class="text-muted">Account</span>
+  <i class="bi bi-chevron-right text-muted" style="font-size: 0.75rem;"></i>
+  <span class="fw-semibold text-dark">User Profile</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <!-- Page Header -->
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="page-title">Profile & Settings</h1>
+      <p class="page-subtitle">Manage personal information, security credentials, and API access tokens.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: User Overview Card -->
+    <div class="col-lg-4 col-xl-3">
+      <div class="card border-0 shadow-sm text-center p-4">
+        <div class="d-flex justify-content-center mb-3">
+          <div class="user-avatar shadow" style="width: 80px; height: 80px; font-size: 2rem;">
+            {{(user.full_name) ? (first_letter(user.full_name)) : ('U')}}
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-1 text-dark">{{ user.full_name }}</h5>
+        <div class="mb-2">
+          <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill fw-semibold">
+            <i class="bi bi-shield-check me-1"></i>{{ user.role }}
+          </span>
+        </div>
+        <p class="text-muted small mb-3">{{ user.email }}</p>
+
+        <hr class="my-3 text-muted opacity-25">
+
+        <!-- User Quick Details -->
+        <div class="text-start small">
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted"><i class="bi bi-check-circle me-1 text-success"></i> Status:</span>
+            <span class="fw-semibold text-success">Active</span>
+          </div>
+
+          {% if user.department %}
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted"><i class="bi bi-diagram-3 me-1 text-primary"></i> Department:</span>
+            <span class="fw-semibold text-dark text-truncate" style="max-width: 140px;" title="{{ user.department.name }}">
+              {{ user.department.name }}
+            </span>
+          </div>
+          {% endif %}
+
+          {% if user.supplier %}
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted"><i class="bi bi-building me-1 text-primary"></i> Company:</span>
+            <span class="fw-semibold text-dark text-truncate" style="max-width: 140px;" title="{{ user.supplier.company_name }}">
+              {{ user.supplier.company_name }}
+            </span>
+          </div>
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted"><i class="bi bi-patch-check me-1 text-warning"></i> Vendor Status:</span>
+            <span class="badge bg-light text-dark border">{{ user.supplier.status }}</span>
+          </div>
+          {% endif %}
+
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted"><i class="bi bi-calendar3 me-1"></i> Member Since:</span>
+            <span class="fw-semibold text-dark">
+              {{(user.created_at) ? (strftime(user.created_at, '%b %Y')) : ('N/A')}}
+            </span>
+          </div>
+
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted"><i class="bi bi-clock-history me-1"></i> Last Login:</span>
+            <span class="fw-semibold text-dark">
+              {{(user.last_login) ? (strftime(user.last_login, '%b %d, %H:%M')) : ('Recent')}}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Tips Card -->
+      <div class="card border-0 shadow-sm mt-3 p-3 bg-light">
+        <h6 class="fw-bold small mb-2 text-dark"><i class="bi bi-lightbulb text-warning me-1"></i> Account Security</h6>
+        <p class="small text-muted mb-0">
+          Regularly update your credentials and keep your API tokens private. Never share authentication tokens in public repositories.
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Column: Navigation Tabs & Tab Content -->
+    <div class="col-lg-8 col-xl-9">
+      <div class="card border-0 shadow-sm">
+        <!-- Tabs Header -->
+        <div class="card-header bg-white border-bottom pt-3 px-4">
+          <ul class="nav nav-tabs card-header-tabs" id="profileTabs" role="tablist">
+            <li class="nav-nav-item" role="presentation">
+              <button 
+                class="nav-link active fw-semibold text-dark px-3 py-2" 
+                id="profile-info-tab" 
+                data-bs-toggle="tab" 
+                data-bs-target="#profile-info" 
+                type="button" 
+                role="tab" 
+                aria-controls="profile-info" 
+                aria-selected="true"
+              >
+                <i class="bi bi-person-lines-fill me-2 text-primary"></i>Profile Info
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button 
+                class="nav-link fw-semibold text-dark px-3 py-2" 
+                id="password-tab" 
+                data-bs-toggle="tab" 
+                data-bs-target="#password-pane" 
+                type="button" 
+                role="tab" 
+                aria-controls="password-pane" 
+                aria-selected="false"
+              >
+                <i class="bi bi-shield-lock me-2 text-primary"></i>Change Password
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button 
+                class="nav-link fw-semibold text-dark px-3 py-2" 
+                id="api-token-tab" 
+                data-bs-toggle="tab" 
+                data-bs-target="#api-token-pane" 
+                type="button" 
+                role="tab" 
+                aria-controls="api-token-pane" 
+                aria-selected="false"
+              >
+                <i class="bi bi-key me-2 text-primary"></i>API Token
+                {% if user.api_token %}
+                  <span class="badge bg-success ms-1 small" style="font-size: 0.65rem;">Active</span>
+                {% endif %}
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="tab-content" id="profileTabsContent">
+            
+            <!-- ═══════════════════════════════════════════════════════════════════ -->
+            <!-- TAB 1: PROFILE INFO -->
+            <!-- ═══════════════════════════════════════════════════════════════════ -->
+            <div class="tab-pane fade show active" id="profile-info" role="tabpanel" aria-labelledby="profile-info-tab">
+              <div class="mb-4">
+                <h5 class="fw-bold text-dark mb-1">Personal Information</h5>
+                <p class="text-muted small">Update your personal contact details and display information.</p>
+              </div>
+
+              <form method="POST" action="{{ url_for('auth.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="update_profile">
+
+                <div class="row g-3 mb-3">
+                  <!-- Full Name -->
+                  <div class="col-md-6">
+                    <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-person"></i></span>
+                      <input 
+                        type="text" 
+                        class="form-control border-start-0" 
+                        id="full_name" 
+                        name="full_name" 
+                        value="{{ user.full_name }}" 
+                        required
+                      >
+                    </div>
+                  </div>
+
+                  <!-- Email Address (Readonly) -->
+                  <div class="col-md-6">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                      <input 
+                        type="email" 
+                        class="form-control border-start-0 bg-light" 
+                        id="email" 
+                        name="email" 
+                        value="{{ user.email }}" 
+                        readonly
+                      >
+                    </div>
+                    <div class="form-text small text-muted">Email is managed by system administrator.</div>
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                  <!-- Phone Number -->
+                  <div class="col-md-6">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
+                      <input 
+                        type="tel" 
+                        class="form-control border-start-0" 
+                        id="phone" 
+                        name="phone" 
+                        value="{{ user.phone or '' }}" 
+                        placeholder="+1 (555) 000-0000"
+                      >
+                    </div>
+                  </div>
+
+                  <!-- Role (Readonly Display) -->
+                  <div class="col-md-6">
+                    <label class="form-label">System Role</label>
+                    <input 
+                      type="text" 
+                      class="form-control bg-light" 
+                      value="{{ user.role }}" 
+                      readonly 
+                      disabled
+                    >
+                  </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-flex justify-content-end pt-2 border-top">
+                  <button type="submit" class="btn btn-primary px-4 fw-semibold d-flex align-items-center gap-2">
+                    <i class="bi bi-check2"></i>
+                    <span>Save Profile Changes</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════════ -->
+            <!-- TAB 2: CHANGE PASSWORD -->
+            <!-- ═══════════════════════════════════════════════════════════════════ -->
+            <div class="tab-pane fade" id="password-pane" role="tabpanel" aria-labelledby="password-tab">
+              <div class="mb-4">
+                <h5 class="fw-bold text-dark mb-1">Update Security Password</h5>
+                <p class="text-muted small">Ensure your account is protected with a strong, distinct password.</p>
+              </div>
+
+              <form method="POST" action="{{ url_for('auth.profile') }}" id="passwordForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="change_password">
+
+                <!-- Current Password -->
+                <div class="mb-3" style="max-width: 500px;">
+                  <label for="old_password" class="form-label">Current Password <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-shield-lock"></i></span>
+                    <input 
+                      type="password" 
+                      class="form-control" 
+                      id="old_password" 
+                      name="old_password" 
+                      placeholder="Enter current password" 
+                      required
+                    >
+                  </div>
+                </div>
+
+                <!-- New Password -->
+                <div class="mb-3" style="max-width: 500px;">
+                  <label for="new_password" class="form-label">New Password <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-key"></i></span>
+                    <input 
+                      type="password" 
+                      class="form-control" 
+                      id="new_password" 
+                      name="new_password" 
+                      placeholder="Minimum 8 characters" 
+                      minlength="8" 
+                      required
+                    >
+                  </div>
+                  <div class="form-text small">Password must be at least 8 characters long.</div>
+                </div>
+
+                <!-- Confirm New Password -->
+                <div class="mb-4" style="max-width: 500px;">
+                  <label for="confirm_password" class="form-label">Confirm New Password <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-key-fill"></i></span>
+                    <input 
+                      type="password" 
+                      class="form-control" 
+                      id="confirm_password" 
+                      name="confirm_password" 
+                      placeholder="Re-type new password" 
+                      minlength="8" 
+                      required
+                    >
+                  </div>
+                  <div id="pwMismatch" class="text-danger small mt-1 d-none">Passwords do not match.</div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-2 border-top">
+                  <button type="submit" class="btn btn-primary px-4 fw-semibold d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Update Password</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════════ -->
+            <!-- TAB 3: API TOKEN -->
+            <!-- ═══════════════════════════════════════════════════════════════════ -->
+            <div class="tab-pane fade" id="api-token-pane" role="tabpanel" aria-labelledby="api-token-tab">
+              <div class="mb-4">
+                <h5 class="fw-bold text-dark mb-1">Developer API Tokens</h5>
+                <p class="text-muted small">Manage personal access tokens for ProcureSphere REST API v1 integration.</p>
+              </div>
+
+              {% if user.api_token %}
+                <!-- Existing Active Token -->
+                <div class="p-3 border rounded-3 bg-light mb-4">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold text-dark">
+                      <i class="bi bi-key-fill text-success me-1"></i> Active Personal Token
+                    </span>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success">Valid</span>
+                  </div>
+
+                  <!-- Token Display Box -->
+                  <div class="input-group mb-2">
+                    <input 
+                      type="password" 
+                      class="form-control font-monospace bg-white" 
+                      id="tokenDisplay" 
+                      value="{{ user.api_token }}" 
+                      readonly
+                    >
+                    <button class="btn btn-outline-secondary bg-white text-muted" type="button" id="toggleTokenView" title="Reveal / Conceal">
+                      <i class="bi bi-eye" id="toggleTokenIcon"></i>
+                    </button>
+                    <button class="btn btn-primary d-flex align-items-center gap-1" type="button" id="copyTokenBtn">
+                      <i class="bi bi-clipboard"></i>
+                      <span id="copyBtnText">Copy</span>
+                    </button>
+                  </div>
+                  
+                  <div class="text-muted small d-flex align-items-center gap-1">
+                    <i class="bi bi-shield-exclamation text-warning"></i>
+                    Treat this token like your password. It grants full API permissions on behalf of your account.
+                  </div>
+                </div>
+
+                <!-- Action Buttons: Regenerate & Revoke -->
+                <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                  <!-- Regenerate Token Form -->
+                  <form method="POST" action="{{ url_for('auth.profile') }}" onsubmit="return confirm('Regenerating will invalidate your current token. External integrations using this token will stop working. Continue?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="generate_api_token">
+                    <button type="submit" class="btn btn-outline-primary d-flex align-items-center gap-1">
+                      <i class="bi bi-arrow-repeat"></i>
+                      <span>Regenerate Token</span>
+                    </button>
+                  </form>
+
+                  <!-- Revoke Token Form -->
+                  <form method="POST" action="{{ url_for('auth.profile') }}" onsubmit="return confirm('Are you sure you want to revoke this API token? Any connected clients will be denied access.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="revoke_api_token">
+                    <button type="submit" class="btn btn-outline-danger d-flex align-items-center gap-1">
+                      <i class="bi bi-trash3"></i>
+                      <span>Revoke Token</span>
+                    </button>
+                  </form>
+                </div>
+
+              {% else %}
+                <!-- Empty Token State -->
+                <div class="empty-state py-4 border rounded-3 bg-light mb-4">
+                  <div class="rounded-circle bg-white d-inline-flex p-3 shadow-sm mb-3 text-secondary">
+                    <i class="bi bi-key fs-1 text-muted"></i>
+                  </div>
+                  <h6 class="fw-bold text-dark">No Active API Token</h6>
+                  <p class="text-muted small max-w-sm mx-auto mb-3" style="max-width: 420px;">
+                    Generate an API token to securely authenticate programmatic requests to the ProcureSphere REST API.
+                  </p>
+                  
+                  <form method="POST" action="{{ url_for('auth.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="generate_api_token">
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2">
+                      <i class="bi bi-plus-lg"></i>
+                      <span>Generate API Token</span>
+                    </button>
+                  </form>
+                </div>
+              {% endif %}
+
+              <!-- API Documentation Quick Guide -->
+              <div class="card border bg-white p-3 rounded-3 mt-3">
+                <h6 class="fw-bold small text-dark mb-2">
+                  <i class="bi bi-terminal text-primary me-1"></i> Quick cURL Integration Example
+                </h6>
+                <p class="text-muted small mb-2">
+                  Include your token in the <code>Authorization</code> header using the Bearer scheme:
+                </p>
+                <div class="bg-dark text-light p-3 rounded-2 small font-monospace position-relative overflow-auto">
+curl -X GET "{{ request.host_url }}api/v1/requisitions" \
+  -H "Authorization: Bearer {{ user.api_token or 'YOUR_API_TOKEN' }}" \
+  -H "Content-Type: application/json"
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Tab retention via URL hash
+  const hash = window.location.hash;
+  if (hash) {
+    const triggerEl = document.querySelector(`button[data-bs-target="${hash}"]`);
+    if (triggerEl) {
+      bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+    }
+  }
+
+  // Update hash when tab clicked
+  document.querySelectorAll('#profileTabs button[data-bs-toggle="tab"]').forEach(tab => {
+    tab.addEventListener('shown.bs.tab', (e) => {
+      const target = e.target.getAttribute('data-bs-target');
+      history.replaceState(null, null, target);
+    });
+  });
+
+  // Password confirmation check
+  const pwForm = document.getElementById('passwordForm');
+  const newPw = document.getElementById('new_password');
+  const confirmPw = document.getElementById('confirm_password');
+  const pwMismatch = document.getElementById('pwMismatch');
+
+  if (pwForm && newPw && confirmPw) {
+    function validatePasswords() {
+      if (confirmPw.value.length > 0 && newPw.value !== confirmPw.value) {
+        pwMismatch.classList.remove('d-none');
+        confirmPw.classList.add('is-invalid');
+        return false;
+      } else {
+        pwMismatch.classList.add('d-none');
+        confirmPw.classList.remove('is-invalid');
+        return true;
+      }
+    }
+
+    newPw.addEventListener('input', validatePasswords);
+    confirmPw.addEventListener('input', validatePasswords);
+
+    pwForm.addEventListener('submit', (e) => {
+      if (!validatePasswords()) {
+        e.preventDefault();
+        confirmPw.focus();
+      }
+    });
+  }
+
+  // Token reveal/hide toggle
+  const tokenDisplay = document.getElementById('tokenDisplay');
+  const toggleTokenBtn = document.getElementById('toggleTokenView');
+  const toggleTokenIcon = document.getElementById('toggleTokenIcon');
+
+  if (tokenDisplay && toggleTokenBtn && toggleTokenIcon) {
+    toggleTokenBtn.addEventListener('click', () => {
+      const isPassword = tokenDisplay.getAttribute('type') === 'password';
+      tokenDisplay.setAttribute('type', isPassword ? 'text' : 'password');
+      toggleTokenIcon.classList.toggle('bi-eye', !isPassword);
+      toggleTokenIcon.classList.toggle('bi-eye-slash', isPassword);
+    });
+  }
+
+  // Copy token to clipboard
+  const copyBtn = document.getElementById('copyTokenBtn');
+  const copyBtnText = document.getElementById('copyBtnText');
+
+  if (copyBtn && tokenDisplay) {
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(tokenDisplay.value).then(() => {
+        const originalText = copyBtnText.textContent;
+        copyBtnText.textContent = 'Copied!';
+        copyBtn.classList.remove('btn-primary');
+        copyBtn.classList.add('btn-success');
+
+        setTimeout(() => {
+          copyBtnText.textContent = originalText;
+          copyBtn.classList.remove('btn-success');
+          copyBtn.classList.add('btn-primary');
+        }, 2000);
+      }).catch(() => {
+        tokenDisplay.select();
+        document.execCommand('copy');
+        copyBtnText.textContent = 'Copied!';
+      });
+    });
+  }
+</script>
+{% endblock %}

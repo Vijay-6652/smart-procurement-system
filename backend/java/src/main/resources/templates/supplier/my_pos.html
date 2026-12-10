@@ -1,0 +1,83 @@
+{% extends 'base' %}
+{% block title %}My Purchase Orders — ProcureSphere{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="bi bi-file-earmark-check me-2 text-primary"></i>My Purchase Orders</h4>
+</div>
+
+<!-- Status Filter -->
+<div class="card shadow-sm border-0 mb-3">
+  <div class="card-body py-2">
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('supplier_portal.my_pos') }}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+      {% for s in ['Sent to Supplier','Acknowledged','Partially Delivered','Delivered','Invoiced','Closed','Cancelled'] %}
+      <a href="{{ url_for('supplier_portal.my_pos', status=s) }}"
+         class="btn btn-sm {% if status_filter == s %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ s }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Search -->
+<div class="mb-3">
+  <input type="text" class="form-control" id="searchInput" placeholder="Search PO number..." onkeyup="filterTable()">
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" id="poTable">
+        <thead class="table-dark">
+          <tr>
+            <th>PO Number</th>
+            <th>Status</th>
+            <th>Issue Date</th>
+            <th>Delivery Date</th>
+            <th class="text-end">Amount (₹)</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for po in pos %}
+          <tr>
+            <td><strong>{{ po.po_number }}</strong></td>
+            <td>
+              {% if po.status == 'Sent to Supplier' %}<span class="badge bg-info text-dark">{{ po.status }}</span>
+              {% elseif po.status == 'Acknowledged' %}<span class="badge bg-primary">{{ po.status }}</span>
+              {% elseif po.status == 'Partially Delivered' %}<span class="badge bg-warning text-dark">{{ po.status }}</span>
+              {% elseif po.status == 'Delivered' %}<span class="badge bg-success">{{ po.status }}</span>
+              {% elseif po.status == 'Invoiced' %}<span class="badge" style="background:#20c997">{{ po.status }}</span>
+              {% elseif po.status == 'Closed' %}<span class="badge bg-dark">{{ po.status }}</span>
+              {% elseif po.status == 'Cancelled' %}<span class="badge bg-danger">{{ po.status }}</span>
+              {% else %}<span class="badge bg-secondary">{{ po.status }}</span>{% endif %}
+            </td>
+            <td>{{ strftime(po.created_at, '%d %b %Y') }}</td>
+            <td>{{(po.delivery_date) ? (strftime(po.delivery_date, '%d %b %Y')) : ('—')}}</td>
+            <td class="text-end fw-semibold">₹{{ format_currency(po.net_amount) }}</td>
+            <td class="text-center">
+              <a href="{{ url_for('supplier_portal.po_detail', po_id=po.id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye me-1"></i>View
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-5">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>No purchase orders found.
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('#poTable tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

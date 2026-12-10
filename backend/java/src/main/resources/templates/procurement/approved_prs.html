@@ -1,0 +1,214 @@
+{% extends 'base' %}
+
+{% block title %}Approved Requisitions{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0 py-1">
+    <li class="breadcrumb-item"><a href="{{ url_for('procurement.dashboard') }}" class="text-decoration-none">Procurement</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Approved PRs</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h1 class="page-title mb-1">
+        <i class="bi bi-check2-circle text-success me-2"></i>Approved Purchase Requisitions
+      </h1>
+      <p class="page-subtitle mb-0">Requisitions approved by designated authorities awaiting Purchase Order issuance.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-success-subtle text-success fs-6 px-3 py-2 rounded-pill border border-success-subtle">
+        <i class="bi bi-file-earmark-check me-1"></i>{{ prs|length }} Pending PO Conversion
+      </span>
+    </div>
+  </div>
+
+  <!-- Search & Filter Card -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-12 col-md-6 col-lg-5">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text" id="prSearchInput" class="form-control border-start-0" placeholder="Search by PR #, department, requester...">
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="d-flex gap-2">
+            <select id="urgencyFilter" class="form-select">
+              <option value="">All Urgencies</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Normal">Normal</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-12 col-lg-3 text-lg-end text-muted small">
+          Showing <span id="filteredCount" class="fw-bold text-dark">{{ prs|length }}</span> of {{ prs|length }} records
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      {% if prs %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="prsTable">
+          <thead class="table-light border-bottom">
+            <tr>
+              <th scope="col" class="ps-4">PR Number</th>
+              <th scope="col">Department</th>
+              <th scope="col">Requester</th>
+              <th scope="col">Items & Notes</th>
+              <th scope="col">Urgency</th>
+              <th scope="col">Submitted On</th>
+              <th scope="col" class="text-end">Total Amount (₹)</th>
+              <th scope="col" class="text-center pe-4">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pr in prs %}
+            <tr class="pr-row" data-urgency="{{ pr.urgency }}" data-search="{{ pr.pr_number|lower }} {{(pr.department) ? (pr.department.name|lower) : ('')}} {{(pr.requester) ? (pr.requester.full_name|lower) : ('')}}">
+              <td class="ps-4">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="p-2 rounded bg-primary-subtle text-primary">
+                    <i class="bi bi-file-earmark-text"></i>
+                  </div>
+                  <div>
+                    <span class="fw-bold text-navy">{{ pr.pr_number }}</span>
+                    <div class="small text-muted">ID: #{{ pr.id }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="fw-medium text-dark">{{(pr.department) ? (pr.department.name) : ('N/A')}}</div>
+                <div class="small text-muted">Code: {{(pr.department) ? (pr.department.code) : ('-')}}</div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-sm rounded-circle bg-light border text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.75rem;">
+                    {{(pr.requester and pr.requester.full_name) ? (first_letter(pr.requester.full_name)) : ('U')}}
+                  </div>
+                  <div>
+                    <div class="fw-medium text-dark">{{(pr.requester) ? (pr.requester.full_name) : ('Unknown')}}</div>
+                    <div class="small text-muted">{{(pr.requester) ? (pr.requester.email) : ('')}}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1">
+                  {{ pr.items|length }} item{{(pr.items|length != 1) ? ('s') : ('')}}
+                </span>
+                {% if pr.notes %}
+                <i class="bi bi-chat-left-text text-muted ms-1" data-bs-toggle="tooltip" data-bs-title="{{ pr.notes }}"></i>
+                {% endif %}
+              </td>
+              <td>
+                {% if pr.urgency == 'Critical' %}
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2.5 py-1">
+                  <i class="bi bi-exclamation-octagon-fill me-1"></i>Critical
+                </span>
+                {% elseif pr.urgency == 'High' %}
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2.5 py-1">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i>High
+                </span>
+                {% elseif pr.urgency == 'Low' %}
+                <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1">
+                  Low
+                </span>
+                {% else %}
+                <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-2.5 py-1">
+                  Normal
+                </span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="text-dark small fw-medium">
+                  {{(pr.submitted_at) ? (strftime(pr.submitted_at, '%d %b %Y')) : ('N/A')}}
+                </div>
+                <div class="text-muted" style="font-size: 0.75rem;">
+                  {{(pr.submitted_at) ? (strftime(pr.submitted_at, '%H:%M')) : ('')}}
+                </div>
+              </td>
+              <td class="text-end">
+                <span class="fw-bold text-navy fs-6">₹{{ format_currency(pr.total_amount) }}</span>
+              </td>
+              <td class="text-center pe-4">
+                <a href="{{ url_for('procurement.create_po', pr_id=pr.id) }}" class="btn btn-primary btn-sm px-3 shadow-sm d-inline-flex align-items-center gap-1">
+                  <i class="bi bi-plus-circle"></i>
+                  <span>Create PO</span>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state py-5">
+        <i class="bi bi-check2-all text-success"></i>
+        <h5>All Caught Up!</h5>
+        <p class="text-muted">There are currently no approved purchase requisitions waiting for PO creation.</p>
+        <a href="{{ url_for('procurement.dashboard') }}" class="btn btn-outline-primary btn-sm mt-2">
+          <i class="bi bi-house me-1"></i>Back to Dashboard
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (el) { return new bootstrap.Tooltip(el); });
+
+    // Client-side search and urgency filtering
+    const searchInput = document.getElementById('prSearchInput');
+    const urgencyFilter = document.getElementById('urgencyFilter');
+    const filteredCount = document.getElementById('filteredCount');
+    const rows = document.querySelectorAll('.pr-row');
+
+    function filterTable() {
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      const urgency = urgencyFilter?.value || '';
+      let visible = 0;
+
+      rows.forEach(row => {
+        const rowSearch = row.getAttribute('data-search') || '';
+        const rowUrgency = row.getAttribute('data-urgency') || '';
+
+        const matchesQuery = !query || rowSearch.includes(query);
+        const matchesUrgency = !urgency || rowUrgency === urgency;
+
+        if (matchesQuery && matchesUrgency) {
+          row.style.display = '';
+          visible++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      if (filteredCount) {
+        filteredCount.textContent = visible;
+      }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterTable);
+    if (urgencyFilter) urgencyFilter.addEventListener('change', filterTable);
+  });
+</script>
+{% endblock %}
